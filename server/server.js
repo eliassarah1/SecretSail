@@ -1964,10 +1964,12 @@ async function handle(req, res) {
   if (p === '/api/health' && method === 'GET') {
     return json(res, 200, {
       ok: true,
-      users: db.users.length,
-      messages: db.messages.length,
-      outside: outside.bottles.length,
-      uptime: Math.round(process.uptime()),
+      /* 2026-12-09: the internal counts (users, messages, outside, uptime) are
+       * gone. A public health check is a yes/no answer — "the server is up" —
+       * and handing a stranger the live table sizes is reconnaissance, not
+       * health. The fields below stay because the UI genuinely reads them and
+       * each is a yes/no or a public key, never a count. */
+      captcha: CAPTCHA_ENABLED,
       // Public half of the bot check. The browser needs the site key to render
       // the widget, and needs to know whether the gate is armed at all — a
       // widget on the form while the server is not verifying would be theatre,
@@ -2834,6 +2836,10 @@ function parseIdSelection(raw) {
         drifting: snap.stats.drifting,
         washed_ashore: snap.stats.washed_ashore,
         waiting_shore: snap.stats.waiting_shore,
+        // Bottles thrown in the last 24 hours, counted over the WHOLE sea (the
+        // client sample can hold at most 500, so it cannot count this itself).
+        // Backs the "fresh today" card on the Sea page (2026-12-09).
+        fresh_today: snap.entries.reduce((n, e) => n + (e.at >= now - 86400000 ? 1 : 0), 0),
       },
       cells: snap.cells,
       generatedAt: new Date(now).toISOString(),
@@ -2923,6 +2929,54 @@ function parseIdSelection(raw) {
       stats,
       generatedAt: new Date(now).toISOString(),
     });
+  }
+
+  /* ------------------------------------------------ bottle of the day
+   *
+   * One anonymous bottle, the SAME one for every visitor all day: a small
+   * reason to come back tomorrow. The pick is deterministic — a hash of the
+   * UTC date and the bottle id, best score wins — so every visitor and every
+   * reload of the day sees the same bottle, with no state stored.
+   *
+   * The payload is the SAME whitelist as the public map (see server/public.js
+   * and assertClean): position, origin, distance, days. The text, the author
+   * and the destination can never appear here — this route changes nothing
+   * about who may read a secret. Bottles still travelling are preferred; any
+   * bottle on the water is a fallback so the card never sits empty while the
+   * sea has anything at all.
+   */
+  if (p === '/api/public/featured' && method === 'GET') {
+    const now = Date.now();
+    const day = new Date(now).toISOString().slice(0, 10);
+    const snap = seaSnapshotFor(now);
+    let best = null;
+    let bestScore = -1;
+    for (const e of snap.entries) {
+      // FNV-1a over "date:source:id" — stable across reloads and restarts.
+      let h = 2166136261;
+      const key = day + ':' + (e.isOutside ? 'o' : 'm') + (e.m && e.m.id);
+      for (let i = 0; i < key.length; i++) {
+        h ^= key.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      // A drifting bottle always outranks a beached one; within a stage the
+      // hash decides. 2^32 is above every possible hash value.
+      const score = (h >>> 0) + (e.status === 'drifting' ? 4294967296 : 0);
+      if (score > bestScore) { bestScore = score; best = e; }
+    }
+    if (!best) return fail(res, 404, 'the sea is empty right now');
+    try {
+      const pub = assertClean(best.isOutside
+        ? publicVoyageOutside(best.m, best.voyage, drift.statusOf(best.m, now))
+        : publicVoyage(best.m, best.voyage, drift.statusOf(best.m, now)));
+      // Same answer all day; let a client cache it briefly rather than poll.
+      res.setHeader('Cache-Control', 'private, max-age=300');
+      return json(res, 200, { bottle: pub, date: day });
+    } catch (err) {
+      // Same rule as the map: one bad voyage must not break the card.
+      console.error('[public/featured] skipped a bottle:', err && err.message);
+      return fail(res, 404, 'no bottle to feature right now');
+    }
   }
 
   /** One bottle, for a shared link. Voyage data only; 404 once it is gone. */

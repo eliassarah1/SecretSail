@@ -16,6 +16,61 @@
   max-width: 1040px;
 }
 
+/* ------------------------------------------------------ bottle of the day */
+.seaFeatured {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 14px 20px;
+  background: rgba(47, 111, 159, 0.08);
+  border: 2px solid rgba(47, 111, 159, 0.25);
+  border-radius: 14px;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.seaFeatured:hover,
+.seaFeatured:focus-visible {
+  background: #fff;
+  border-color: #2f6f9f;
+  box-shadow: 0 2px 10px rgba(47, 111, 159, 0.18);
+  outline: none;
+}
+
+.seaFeatured:active { transform: translateY(1px); }
+
+.seaFeaturedKicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2f6f9f;
+}
+
+.seaFeaturedBody {
+  font-size: 14px;
+  color: #244a68;
+}
+
+.seaFeaturedGo {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2f6f9f;
+}
+
+@media screen and (max-width: 990px) {
+  .seaFeaturedGo { margin-left: 0; width: 100%; }
+}
+
 /* ---------------------------------------------------------------- header */
 .seaHead {
   display: flex;
