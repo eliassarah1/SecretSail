@@ -695,6 +695,10 @@ export const api = {
   /** One bottle's voyage, for a shared link. Voyage data only. */
   publicBottle: (id) => request('/api/public/bottle/' + id, { auth: false }),
 
+  /** The bottle of the day: one anonymous bottle the server picks for everyone.
+   *  Same public whitelist as the map — voyage data only, never the text. */
+  publicFeatured: () => request('/api/public/featured', { auth: false }),
+
   /** Only the bottles the signed-in visitor threw.
    *
    * The public sea is anonymous on purpose, so this is the one personal view:

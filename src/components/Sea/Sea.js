@@ -43,6 +43,15 @@ const SELECTED_PIN = L.divIcon({
   iconAnchor: [14, 14],
 });
 
+/* "Fresh today": thrown within the last 24 hours. The public payload already
+ * carries `droppedAt` for every bottle on the map, so this slice costs no new
+ * data — it is the same whitelisted voyage fields, newest first. */
+const FRESH_WINDOW_MS = 24 * 60 * 60 * 1000;
+const isFresh = (b) => {
+  const t = Date.parse((b && b.droppedAt) || 0);
+  return Number.isFinite(t) && Date.now() - t < FRESH_WINDOW_MS;
+};
+
 /** One line of the route a bottle has travelled so far. */
 const fmtDays = (d) => {
   const n = Number(d) || 0;
@@ -570,7 +579,7 @@ const FitFilter = ({ bottles, cells, filter }) => {
     // "mine" is a source, not a cell field: the cells describe the public sea
     // and carry no per-user split, so framing from them would fit the whole
     // water. Frame the bottles themselves instead.
-    const points = filter && filter !== 'mine' && cells && cells.length
+    const points = filter && filter !== 'mine' && filter !== 'fresh' && cells && cells.length
       ? cells.filter((c) => (c[filter] || 0) > 0).map((c) => [c.lat, c.lon])
       : bottles.filter((b) => b.lat != null && b.lon != null).map((b) => [b.lat, b.lon]);
     fittedFor.current = filter;
@@ -928,8 +937,10 @@ const Sea = () => {
     // the whole sea instead of the chosen bucket.
     const tab = filterRef.current;
     // "mine" has its own loader; asking the public endpoint for status=mine
-    // would just be ignored and return the whole sea.
-    if (!tab || tab === 'mine') { setFilterBottles(null); setFilterLoading(false); return; }
+    // would just be ignored and return the whole sea. "fresh" needs no server
+    // bucket at all: fresh bottles are the NEWEST, so the whole-sea sample
+    // (sorted newest-first) always holds them, and the slice happens below.
+    if (!tab || tab === 'mine' || tab === 'fresh') { setFilterBottles(null); setFilterLoading(false); return; }
     setFilterLoading(true);
     api
       .publicMap(null, tab)
@@ -944,6 +955,20 @@ const Sea = () => {
     loadMine(live);
     return () => { alive = false; };
   }, [loadMine, auth.status]);
+
+  /* Bottle of the day: one anonymous bottle the server picks for everyone,
+   * changed once a day. Same public voyage data the map already serves — no
+   * text, no author. Fetched once per visit; the 20 s sea poll below does not
+   * need to repeat it (the answer only changes at midnight UTC). */
+  const [featured, setFeatured] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    api
+      .publicFeatured()
+      .then((res) => { if (alive) setFeatured((res && res.bottle) || null); })
+      .catch(() => { /* no card when the sea is empty or the server is down */ });
+    return () => { alive = false; };
+  }, []);
 
   const load = () => {
     api
@@ -1031,31 +1056,48 @@ const Sea = () => {
   // The tally doubles as the filter bar. Keep the counts on the FULL sea so a
   // filter never makes its own number change; only the map/list narrow.
   //
-  // Four cards, fixed. "found" used to appear only once a bottle had been read,
-  // which made the row jump between three and four items; "my bottles" is the
-  // fourth seat now, so the row is always the same width and nothing shifts
-  // under a thumb that is already reaching for it. The "found" bucket is not
-  // lost: a picked-up bottle is ashore, and it stays visible in the list.
+  // Five cards, fixed. "found" used to appear only once a bottle had been read,
+  // which made the row jump between three and four items; the seats are now
+  // at sea / ashore / unclaimed / fresh today / my bottles, so the row is
+  // always the same width and nothing shifts under a thumb that is already
+  // reaching for it. The "found" bucket is not lost: a picked-up bottle is
+  // ashore, and it stays visible in the list.
+  //
+  // `freshToday` counts bottles thrown in the last 24 hours over the WHOLE
+  // sea (server). The local fallback only counts the loaded sample — the
+  // last resort.
+  const freshToday = meta.stats && meta.stats.fresh_today != null
+    ? meta.stats.fresh_today
+    : bottles.filter(isFresh).length;
+
   const filters = [
     { key: 'drifting', label: 'at sea', count: atSea },
     { key: 'washed_ashore', label: 'ashore', count: arrived },
     { key: 'waiting_shore', label: 'unclaimed', count: waiting },
+    // What is new since yesterday's visit — the card a returning visitor taps
+    // first. Same public voyage data as every other card.
+    { key: 'fresh', label: 'fresh today', count: freshToday },
     // Your own bottles. The number is kept fresh by the fetch above; the server
     // counts every one of yours on the water, at any stage — a bottle you threw
     // that has already landed is yours to follow too.
     { key: 'mine', label: 'my bottles', count: mineTotal },
   ];
+  const isFreshFilter = filter === 'fresh';
 
   const visibleBottles = useMemo(() => {
     // "My bottles" reads its own endpoint; the public sample cannot contain an
     // old bottle of yours, so filtering it here would under-count.
     if (isMineFilter) return mineBottles || [];
+    // "Fresh today" is a slice of the sample itself: fresh bottles are the
+    // newest, and the sample is sorted newest-first, so nothing fresh is ever
+    // missing from it.
+    if (isFreshFilter) return bottles.filter(isFresh);
     // A chosen tab shows the bucket the server was asked for. Without this the
     // list could only ever show bottles that happened to be in the newest-500
     // sample — which never includes an unclaimed one (2026-10-28 bugfix).
     if (filter) return filterBottles || [];
     return bottles;
-  }, [bottles, filter, filterBottles, isMineFilter, mineBottles]);
+  }, [bottles, filter, filterBottles, isMineFilter, isFreshFilter, mineBottles]);
 
   // Pins come from the viewport once it has been loaded, so a zoomed-in view
   // never falls back to "the newest 500 bottles in the world" — which is what
@@ -1065,7 +1107,11 @@ const Sea = () => {
     // "My bottles" already IS the filtered set; the status filter below would
     // otherwise try to match a bottle's status against the word "mine" and
     // empty the map.
-    const list = filter && !isMineFilter ? source.filter((b) => b.status === filter) : source;
+    const list = isFreshFilter
+      ? source.filter(isFresh)
+      : filter && !isMineFilter
+        ? source.filter((b) => b.status === filter)
+        : source;
     /* The zoomed-in set is a viewport WINDOW, refreshed on every pan/fly. If the
      * bottle in hand falls outside the newest window its marker unmounts, and
      * with it the open popup — the visitor's click then reads as "the card
@@ -1075,7 +1121,7 @@ const Sea = () => {
       return [...list, selected];
     }
     return list;
-  }, [zoom, viewBottles, visibleBottles, filter, selected, isMineFilter]);
+  }, [zoom, viewBottles, visibleBottles, filter, selected, isMineFilter, isFreshFilter]);
 
   // A STABLE array: the grouping layer keys its effect on this, and a fresh
   // array on every render would regroup forever.
@@ -1257,7 +1303,7 @@ const Sea = () => {
             </p>
           </div>
           <div
-            className={`seaTally${filters.length === 4 ? ' seaTally--four' : ''}${isMineFilter ? ' seaTally--mine' : ''}`}
+            className={`seaTally${filters.length >= 4 ? ' seaTally--four' : ''}${isMineFilter ? ' seaTally--mine' : ''}`}
             style={{ display: anon ? 'none' : undefined }}
           >
             {filters.map(({ key, label, count }) => {
@@ -1282,6 +1328,27 @@ const Sea = () => {
             })}
           </div>
         </header>
+
+        {/* Bottle of the day. One anonymous bottle for everyone, voyage data
+            only — the same whitelist the map serves. Tapping it selects the
+            bottle exactly like a list click, so the trail and popup behave the
+            same whether or not the visitor is signed in. */}
+        {featured && (
+          <button
+            type="button"
+            className="seaFeatured"
+            onClick={() => selectFromList(featured)}
+            title="One bottle the sea is showing off today — click to follow it"
+          >
+            <span className="seaFeaturedKicker">Bottle of the day</span>
+            <span className="seaFeaturedBody">
+              Thrown from {featured.fromName || 'somewhere'} · {featured.kmDone} km · {fmtDays(featured.daysAtSea)} adrift
+            </span>
+            <span className="seaFeaturedGo">
+              {stageOf(featured.status).popup} — follow it on the sea →
+            </span>
+          </button>
+        )}
 
         <div className="seaMapWrap">
           {/* The stage is position:relative so the stack card can sit on the
@@ -1350,7 +1417,7 @@ const Sea = () => {
                 map empty while the card read 8. When this filter is active the
                 individual pins are drawn at every zoom instead: your own
                 bottles are few by nature, so a smear is not a risk. */}
-            {zoom >= 5 || isMineFilter ? (
+            {zoom >= 5 || isMineFilter || isFreshFilter ? (
               <SeaStackMarkers
                 bottles={pinMarkers}
                 selected={selected}
@@ -1375,7 +1442,7 @@ const Sea = () => {
           />
           </div>
           <p className="seaMapNote">
-            {zoom >= 5
+            {zoom >= 5 || isMineFilter || isFreshFilter
               ? `Showing ${pinBottles.length.toLocaleString()} bottle${pinBottles.length === 1 ? '' : 's'} in this view${viewTruncated ? ' — the busiest 600 of them' : ''}. `
               : filter
                 ? `Showing only ${(filters.find((f) => f.key === filter) || {}).label} — ${((filters.find((f) => f.key === filter) || {}).count || 0).toLocaleString()} bottles, grouped by patch of water. Zoom in for single bottles. `
