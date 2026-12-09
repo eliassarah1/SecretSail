@@ -1,0 +1,547 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'MedievalSharp', cursive;
+  outline-color: #a5b4fc;
+}
+
+html, body {
+  width: 100vw;
+  background: linear-gradient(45deg, #D1E5F0, #F6F6F6, #D1E5F0, #F6F6F6, #D1E5F0) !important;
+}
+
+p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+
+
+.SendMessg {
+  background-image: url("https://media.istockphoto.com/id/639771896/vector/yellow-vintage-abstract-old-background.jpg?s=612x612&w=0&k=20&c=0fBisIG9yYH7_tQyYMMQh2TIXJCaP3rd8iQBlBbiBHk=");
+  border-radius: 24px;
+  /* 620px on a wide screen; on a narrow one, 92% of the space actually offered
+     by the parent, never more.
+
+     92vw was the old value and it measured the VIEWPORT, not the box the card
+     sits in. On the landing page that box is 12px narrower on each side, so
+     92vw = 359px had to shrink again to fit, and 359 minus the auto margins
+     landed at 337px. On a signed-in page there is no wrapper padding, so the
+     same declaration produced 359px. One component, two widths, purely because
+     of which page hosted it. 92% resolves against the real box, so both pages
+     agree (366px box -> 337px card) and wide screens are unchanged (620px). */
+  width: min(620px, 92%);
+  margin: 0 auto;
+  margin-left: auto;
+  padding: 26px 30px 22px;
+  background-color: rgba(255, 255, 255, 0.82);
+  position: relative;
+  box-shadow: 0 22px 55px rgba(6, 32, 50, 0.35);
+}
+
+/* The form folds away for the length of the bottle throw. React sets the
+   `hidden` attribute; this rule makes sure a later `display: block` in this
+   or another stylesheet cannot override it (the `hidden` attribute alone is
+   only `display: none` via the UA sheet, which author CSS beats). */
+.SendMessg[hidden] {
+  display: none !important;
+}
+
+.SelectedBox {
+  width: 100%;
+  height: 40px;
+  padding: 5px 12px;
+  color: #333;
+  border: inherit;
+  margin-left: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.7);
+  font-family: 'MedievalSharp', cursive;
+  font-size: 15px;
+}
+
+.SendMessg textarea {
+  border: 1px solid #209bdd;
+  padding: 13px;
+  color: #2f3a44;
+  width: 100%;
+  min-height: 190px;
+  font-size: 18px;
+  line-height: 1.5;
+  background-color: rgba(240, 186, 86, 0);
+  border: none;
+  outline: none;
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  resize: vertical;
+  overflow: hidden;
+}
+
+.SendMessg p {
+  font-size: 17px;
+  margin: 10px 2px;
+  color: rgb(92, 91, 91);
+  display: block;
+  font-family: 'MedievalSharp', cursive;
+}
+
+.SendMessg .homePageText {
+  display: none;
+}
+
+.sendMessg-btn {
+  width: 160px;
+  border: none;
+  padding: 8px 0;
+  margin: 10px 0;
+  border-radius: 4px;
+  /* Task 6B finding 2: was #209bdd, which gave white-on-blue a contrast ratio
+     of only 3.09:1 — under the 4.5:1 WCAG AA floor for normal-size text, and
+     the single serious axe violation on the Send page. #1573a8 is the same hue
+     family, two steps darker, at 5.19:1. */
+  background-color: #1573a8;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+  display: block;
+  /* change this from inline-block */
+  margin: 0 auto;
+  /* this will center  it */
+  margin-top: 10px;
+  border-radius: 15px;
+  /* The Send button no longer centers itself — its ROW does. Centering here
+     and in the row would double up and push the row off-centre when a
+     trailing button is present (the public page's Log in / Sign up pill). */
+  flex: 0 0 auto;
+}
+
+/* The action row inside the message form.
+   Signed-in pages: no trailing slot -> the row holds one button and centers it,
+   which is pixel-identical to the old `margin: 0 auto` on the button itself.
+   Public page: Send + the auth pill share the row, centered as a pair. */
+.sendRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.sendRow .sendMessg-btn {
+  margin: 0;
+}
+
+.sendMessg-btn:hover {
+  /* Task 6B finding 2: hover flipped to white background with #209bdd text —
+     same 3.09:1 failure, just inverted. Darkened with the fill. */
+  color: #1573a8;
+  transition: all 0.3s ease;
+  background-color: #fff;
+  border: 1px solid #1573a8;
+}
+
+/* ---- notices: professional inline bars with a countdown + minimise ---- */
+.Send .notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(620px, 92vw);
+  margin: 0 auto 14px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 12px;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+  position: relative;
+  box-shadow: 0 12px 30px rgba(6, 32, 50, 0.22);
+  animation: noticeIn 0.3s cubic-bezier(0.22, 0.85, 0.3, 1);
+}
+
+@keyframes noticeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.Send .notice-success {
+  background: linear-gradient(120deg, #e6f6ee, #f2fbf6);
+  color: #1c5c42;
+  border-left: 5px solid #1d8a5c;
+}
+
+.Send .notice-error {
+  background: linear-gradient(120deg, #fdeaea, #fdf4f4);
+  color: #8a2c2c;
+  border-left: 5px solid #c0392b;
+}
+
+.Send .noticeIcon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+.Send .notice-success .noticeIcon { background: #1d8a5c; }
+.Send .notice-error .noticeIcon { background: #c0392b; }
+
+.Send .noticeText {
+  flex: 1;
+  word-wrap: break-word;
+}
+
+/* the live countdown badge */
+.Send .noticeCount {
+  flex-shrink: 0;
+  min-width: 30px;
+  text-align: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.07);
+}
+.Send .notice-success .noticeCount { background: rgba(29, 138, 92, 0.16); color: #1c5c42; }
+.Send .notice-error .noticeCount { background: rgba(192, 57, 43, 0.15); color: #8a2c2c; }
+
+/* the two small round buttons: minimise (▾) and dismiss (×) */
+.Send .noticeMin,
+.Send .noticeX {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s, background 0.2s;
+}
+.Send .noticeMin:hover,
+.Send .noticeX:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* the collapsed pill — click to bring the notice back */
+.Send .noticePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto 14px;
+  transform: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: none;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(6, 32, 50, 0.2);
+  animation: noticeIn 0.25s ease-out;
+}
+.Send .noticePill-success { background: #1d8a5c; color: #fff; }
+.Send .noticePill-error { background: #c0392b; color: #fff; }
+.Send .noticePill .noticeIcon { width: 18px; height: 18px; font-size: 11px; background: rgba(255, 255, 255, 0.25); }
+.Send .noticePill:hover { filter: brightness(1.08); }
+
+@media screen and (max-width: 990px) {
+  .SendMessg {
+    width: 92%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 18px 18px 14px;
+    border-radius: 18px;
+  }
+  /* a comfortable but not oversized writing area on a phone */
+  .SendMessg textarea {
+    min-height: 120px;
+    font-size: 16px;
+  }
+  /* tighten the label + helper text so the form stays compact */
+  .SendMessg p {
+    font-size: 15px;
+    margin: 6px 2px;
+  }
+  .SendMessg .SelectedBox {
+    height: 38px;
+    font-size: 14px;
+  }
+  /* the action row sits flush at the foot of the form — no dead space */
+  .sendRow {
+    margin: 12px auto 2px;
+    width: 100%;
+  }
+  /* Send + Log in on the anonymous page.
+  
+     Two 160px buttons plus a 14px gap need 334px, and the card's content box
+     on a 390px phone is ~318px — so `flex-wrap: wrap` dutifully stacked them,
+     putting Log in underneath Send. Side by side is the whole point of the
+     pair, so on a narrow screen each button takes an equal share of the row
+     instead of a fixed width. Signed-in pages never render a second button
+     here, so this rule cannot touch them. */
+  .sendRow.sendRow-hasTrailing {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .sendRow.sendRow-hasTrailing > * {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+  }
+  .Send {
+    width: 100%;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+  .Send .notice {
+    width: 100%;
+    max-width: 520px;
+  }
+}
+
+/* ==========================================================================
+   Message types: the HAND changes with the type (font, size, ink) — the paper
+   does NOT. The original vintage parchment stays exactly as it was, because the
+   user wants one recognisable sheet for every bottle; the difference between a
+   confession and a diary entry is how it is written, not what it is written on.
+   Tokens live in src/typeThemes.js.
+   ========================================================================== */
+.SendMessg .typeHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 0 2px 10px;
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+/* The seal: the one bold mark of the type, sitting where your eye lands first. */
+.SendMessg .typeSeal {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--tt-accent, #8d2f3c);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.SendMessg .typeName {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5c5c5c;
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+.SendMessg .typeName b {
+  margin-left: 6px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--tt-accent, #8d2f3c);
+}
+
+.SendMessg .typeBlurb {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: #6f6f6f;
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+/* The select is a control, not the letter. It carries NO type accent: the
+   coloured left bar it used to have made the public page look different from
+   the signed-in one (same markup, different cascade), and the owner asked for
+   both to be identical. One plain grey hairline, the same on every page. */
+.SendMessg .SelectedBox {
+  border: 1px solid rgb(177, 176, 176);
+  color: #333;
+}
+
+/* The writing surface: only the hand changes now (font, size, ink). No ruling
+   is drawn — the original parchment is the paper, and it has no lines. */
+.SendMessg textarea {
+  font-family: var(--tt-font, 'EB Garamond', Georgia, serif);
+  font-size: var(--tt-size, 18px);
+  line-height: var(--tt-line-height, 1.5);
+  color: var(--tt-ink, #2f3a44);
+  caret-color: var(--tt-ink, #2f3a44);
+  background-color: transparent;
+  transition: color 0.3s ease, font-size 0.2s ease;
+}
+
+.SendMessg textarea::placeholder {
+  color: var(--tt-ink, #2f3a44);
+  opacity: 0.42;
+}
+
+/* Long confessions in a handwriting face need a touch more room on a phone;
+   the ruled line spacing is fixed, so only the sides tighten. */
+@media (max-width: 520px) {
+  .SendMessg .typeBlurb {
+    flex: 1 1 100%;
+    text-align: left;
+    margin-top: 2px;
+  }
+  .SendMessg textarea {
+    font-size: calc(var(--tt-size, 18px) * 0.96);
+  }
+}
+/* ==========================================================================
+   The expand button + the full-screen sheet.
+
+   A phone gives the inline box about 120px of writing room, which is fine for
+   a line and useless for a confession. The button lifts the SAME sheet — same
+   textarea, same type, same Send — so nothing is copied, nothing is remounted
+   and the caret never moves. Escape (or the same button) puts it back.
+   ========================================================================== */
+
+/* Anchored in the head's top-right corner so it can never wrap onto its own
+   row on a narrow phone, where the blurb takes the full width. */
+.SendMessg .typeHead {
+  position: relative;
+  padding-right: 40px;
+}
+
+.SendMessg .expandBtn {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.62);
+  color: #4b4b4b;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+
+.SendMessg .expandBtn:hover {
+  background: #fff;
+  color: var(--tt-accent, #8d2f3c);
+  border-color: var(--tt-accent, #8d2f3c);
+}
+
+.SendMessg .expandBtn:active {
+  transform: scale(0.94);
+}
+
+.SendMessg .expandBtn:focus-visible {
+  outline: 2px solid var(--tt-accent, #8d2f3c);
+  outline-offset: 2px;
+}
+
+/* Full screen. `inset:0` + fixed takes the sheet out of the page flow, so the
+   sea video, the header and the footer are all behind it and the rest of the
+   page is unreachable until it closes (the body scroll lock lives in JS). */
+.SendMessg.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  box-shadow: none;
+  background-color: rgba(255, 255, 255, 0.94);
+  /* One sheet, not a tiled one: the vintage texture is a 612px square, and at
+     full screen the repeats showed as seams across the paper. */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  animation: sheetExpand 0.18s ease-out;
+}
+
+@keyframes sheetExpand {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .SendMessg.is-expanded { animation: none; }
+}
+
+/* A long line is unreadable across a desktop monitor, so the writing column
+   keeps a sane measure and the paper around it stays empty. */
+.SendMessg.is-expanded > * {
+  width: min(100%, 880px);
+  flex-shrink: 0;
+}
+
+.SendMessg.is-expanded .typeHead {
+  margin-bottom: 6px;
+}
+
+/* The one element that grows: everything else keeps its natural height. */
+.SendMessg.is-expanded textarea {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  width: min(100%, 880px);
+  overflow: auto;
+  resize: none;
+  padding: 8px 2px;
+  font-size: calc(var(--tt-size, 18px) * 1.05);
+}
+
+.SendMessg.is-expanded .sendRow {
+  margin-top: 10px;
+}
+
+.SendMessg.is-expanded .legal-links {
+  margin-top: 4px;
+}
+
+@media screen and (max-width: 990px) {
+  .SendMessg.is-expanded {
+    padding: max(18px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  }
+  .SendMessg.is-expanded textarea {
+    font-size: calc(var(--tt-size, 18px) * 1.02);
+    padding: 6px 0;
+  }
+}
+
+/* A fixed element cannot escape its ancestor's stacking context. The public
+   landing wraps this form in `<div className="SendMessage" style={{zIndex:1}}>`
+   — an inline style, so it wins over any plain rule — and that context sat
+   UNDER the page's own furniture: the logo bar (z 15), the "The sea" button
+   (z 20) and the floating Donate chest (z 40) all painted on top of the
+   full-screen sheet. Raising the wrapper while the sheet is open puts the
+   whole subtree above them; `!important` is required because the z-index is
+   inline, and it is scoped to the expanded state so nothing else moves. */
+.SendMessage:has(.SendMessg.is-expanded) {
+  z-index: 9999 !important;
+}
+
+/*# sourceMappingURL=sendMessage.css.map */

@@ -1,0 +1,520 @@
+/* ===========================================================================
+   PROFILE EDITOR
+   ---------------------------------------------------------------------------
+   Scoped entirely to .EditProfile — this stylesheet is imported by Profile.js,
+   which is mounted on a live page, so a bare selector here leaks into the rest
+   of the app.
+
+   History worth keeping: this file used to open with a bare `*` rule that set a
+   page-wide gradient and font on every element in the document. That is why the
+   editor is now self-contained.
+   =========================================================================== */
+
+.EditProfile {
+  width: 100%;
+  color: #eaf4fb;
+  font-family: "Poppins", sans-serif;
+}
+
+.EditProfile form {
+  width: 100%;
+  padding: 4px 0 2px;
+}
+
+/* ------------------------------- header ------------------------------- */
+
+.EditProfile .epHead {
+  padding: 6px 2px 2px;
+}
+
+.EditProfile .epHead h3 {
+  margin: 0;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #eaf4fb;
+}
+
+.EditProfile .epHead p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: rgba(234, 244, 251, 0.5);
+  line-height: 1.45;
+}
+
+/* ------------------------------ sections ------------------------------ */
+
+.EditProfile .epSection {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.EditProfile .epLabel {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #cfe3f2;
+}
+
+/* The little numbered step, so the form reads as three short decisions rather
+   than one long wall of inputs. */
+.EditProfile .epNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid rgba(160, 214, 245, 0.4);
+  color: #a0d6f5;
+  font-size: 10.5px;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.EditProfile .epOptional {
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  color: rgba(234, 244, 251, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.EditProfile .epHint {
+  margin: 7px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(234, 244, 251, 0.5);
+}
+
+/* ---------------------------- avatar grid ---------------------------- */
+
+.EditProfile .epAvatarGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.EditProfile .epAvatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px 4px 9px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  color: #eaf4fb;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, transform 0.16s;
+}
+
+.EditProfile .epAvatar:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(160, 214, 245, 0.45);
+  transform: translateY(-1px);
+}
+
+.EditProfile .epAvatar.isPicked {
+  background: rgba(160, 214, 245, 0.16);
+  border-color: #a0d6f5;
+  box-shadow: 0 0 0 1px rgba(160, 214, 245, 0.55) inset;
+}
+
+.EditProfile .epAvatarGlyph {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.EditProfile .epAvatarName {
+  font-size: 10px;
+  letter-spacing: 0.01em;
+  opacity: 0.82;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.EditProfile .epPickedLine {
+  margin: 11px 0 0;
+  font-size: 12px;
+  color: #a0d6f5;
+  line-height: 1.45;
+}
+
+.EditProfile .epPickedLine.isMuted {
+  color: rgba(234, 244, 251, 0.4);
+}
+
+/* ------------------------------ fields ------------------------------ */
+
+.EditProfile .epField {
+  display: block;
+  margin-top: 14px;
+}
+
+.EditProfile .epField > span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(234, 244, 251, 0.6);
+  margin-bottom: 5px;
+}
+
+.EditProfile .epField input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eaf4fb;
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.EditProfile .epField input::placeholder {
+  color: rgba(234, 244, 251, 0.3);
+}
+
+.EditProfile .epField input:focus {
+  border-color: rgba(160, 214, 245, 0.7);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.EditProfile .epTwo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ------------------------------ toggle ------------------------------ */
+
+.EditProfile .epToggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 12px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.EditProfile .epToggle:hover {
+  border-color: rgba(160, 214, 245, 0.35);
+}
+
+.EditProfile .epToggle.isDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The real checkbox is stretched over the whole row and made transparent:
+   the entire row is the tap target, the drawn switch is pure decoration.
+   It used to be pointer-events:none, which left the <label> swallowing every
+   tap so the switch could not be turned on or off on a phone. */
+.EditProfile .epToggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.EditProfile .epToggle.isDisabled input {
+  cursor: not-allowed;
+}
+
+.EditProfile .epToggleText {
+  flex: 1;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #eaf4fb;
+}
+
+.EditProfile .epToggleText i {
+  font-style: normal;
+  color: rgba(234, 244, 251, 0.45);
+}
+
+.EditProfile .epToggleUI {
+  position: relative;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.2s;
+}
+
+.EditProfile .epKnob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #9fb6c6;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.EditProfile .epToggle input:checked ~ .epToggleUI {
+  background: rgba(127, 216, 164, 0.4);
+}
+
+.EditProfile .epToggle input:checked ~ .epToggleUI .epKnob {
+  transform: translateX(16px);
+  background: #7fd8a4;
+}
+
+/* The drawn switch comes BEFORE the text and the input in the DOM, so `~`
+   cannot reach it — the switch drew itself "off" even when the box was
+   ticked. These two rules make the visual follow `:has()` for the real state.
+   The orphan rules above are kept for browsers without :has(). */
+.EditProfile .epToggle:has(input:checked) .epToggleUI {
+  background: rgba(127, 216, 164, 0.4);
+}
+
+.EditProfile .epToggle:has(input:checked) .epToggleUI .epKnob {
+  transform: translateX(16px);
+  background: #7fd8a4;
+}
+
+.EditProfile .epToggle input:focus-visible ~ .epToggleUI {
+  box-shadow: 0 0 0 2px rgba(160, 214, 245, 0.6);
+}
+
+/* ------------------------------ footer ------------------------------ */
+
+.EditProfile .epFooter {
+  position: sticky;
+  bottom: 0;
+  margin-top: 24px;
+  padding-top: 14px;
+  background: linear-gradient(180deg, rgba(13, 42, 61, 0) 0%, #0d2a3d 45%);
+}
+
+.EditProfile .epSaveBtn {
+  width: 100%;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 11px;
+  background: #a0d6f5;
+  color: #08263c;
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.18s, opacity 0.18s;
+}
+
+.EditProfile .epSaveBtn:hover:not(:disabled) { background: #bfe4fb; }
+
+.EditProfile .epSaveBtn:disabled {
+  background: rgba(160, 214, 245, 0.18);
+  color: rgba(234, 244, 251, 0.42);
+  cursor: default;
+}
+
+.EditProfile .error {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #ff9b9b;
+}
+
+.EditProfile .epOk {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #7fd8a4;
+}
+
+.EditProfile .epRestNote {
+  margin: 9px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(234, 244, 251, 0.35);
+}
+
+.EditProfile .epInlineWarn {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: #ffcf8b;
+}
+
+/* ---------------------------- small screens ---------------------------- */
+
+@media screen and (max-width: 560px) {
+  .EditProfile .epAvatarGrid {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  }
+  .EditProfile .epAvatarGlyph { font-size: 20px; }
+  .EditProfile .epTwo { grid-template-columns: 1fr; gap: 0; }
+  .EditProfile .epHead h3 { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .EditProfile .epAvatar,
+  .EditProfile .epToggleUI,
+  .EditProfile .epKnob,
+  .EditProfile .epSaveBtn,
+  .EditProfile .epField input { transition: none; }
+}
+
+/* ---- email notification state ------------------------------------------- *
+ * The switch used to be pure decoration. Now that it really sends, the page
+ * shows whether email is configured and offers a one-click proof. Kept quiet
+ * and small so it reads as help, not as a warning banner. */
+.EditProfile .epMailTest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  padding-left: 2px;
+}
+
+.EditProfile .epMailTestBtn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 214, 245, 0.34);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cfe7f6;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.EditProfile .epMailTestBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(160, 214, 245, 0.6);
+}
+
+.EditProfile .epMailTestBtn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.EditProfile .epMailOk {
+  font-size: 12px;
+  color: #8fe0b0;
+}
+
+.EditProfile .epMailErr {
+  font-size: 12px;
+  color: #ffb3a7;
+}
+
+/* ---- 4. Delete this account (Gate 4, F-G4-3) -------------------------------
+   The danger block is separated from the form above it: a rule, and a colour
+   that only appears here so it can never be confused with "Save changes".
+   The site palette is parchment + gold; this uses the same type and spacing,
+   with a muted red that reads as a warning without shouting. */
+.epSection.epDanger {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(120, 90, 40, 0.22);
+}
+
+.epDeleteBtn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 9px 18px;
+    font: inherit;
+    font-size: 0.92rem;
+    color: #8c2f24;
+    background: transparent;
+    border: 1px solid rgba(140, 47, 36, 0.45);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.epDeleteBtn:hover:not(:disabled) {
+    background: rgba(140, 47, 36, 0.08);
+    border-color: rgba(140, 47, 36, 0.7);
+}
+
+.epDeleteBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.epConfirm {
+    margin-top: 14px;
+    padding: 16px 18px;
+    background: rgba(140, 47, 36, 0.05);
+    border: 1px solid rgba(140, 47, 36, 0.25);
+    border-radius: 8px;
+}
+
+.epConfirmQ {
+    margin: 0 0 14px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.epConfirmRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+}
+
+.epDeleteFinal {
+    color: #fff;
+    background: #8c2f24;
+    border-color: #8c2f24;
+}
+
+.epDeleteFinal:hover:not(:disabled) {
+    background: #a4392c;
+    border-color: #a4392c;
+}
+
+.epCancelBtn {
+    padding: 9px 16px;
+    font: inherit;
+    font-size: 0.92rem;
+    color: inherit;
+    background: transparent;
+    border: 1px solid rgba(120, 90, 40, 0.35);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.epCancelBtn:hover:not(:disabled) {
+    background: rgba(120, 90, 40, 0.08);
+}
+
+/* The confirm row must stay usable on a phone: two stacked buttons, full
+   width, in the order "keep" then "delete" so the destructive one is never
+   under the thumb that just tapped something else. */
+@media (max-width: 480px) {
+    .epConfirmRow { flex-direction: column-reverse; align-items: stretch; }
+    .epConfirmRow .epDeleteBtn,
+    .epConfirmRow .epCancelBtn { width: 100%; text-align: center; }
+}

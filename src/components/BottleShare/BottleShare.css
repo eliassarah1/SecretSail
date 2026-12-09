@@ -1,0 +1,325 @@
+/* The public bottle page — "the waterline".
+
+   One sheet, read top to bottom: cream paper for the headline (the letter, which
+   a stranger never sees), then the paper tears along a wet line and the rest of
+   the page is the water it crossed — chart, figures, note.
+
+   Sized for a phone first: the share link is nearly always opened on one.
+   Everything here is presentation; the privacy rule lives in the API. */
+
+.bs {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 18% 0%, #fffdf6 0%, #faf5e7 46%, #f0e7d1 100%);
+  color: #0e2c35;
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(20px, 5vw, 64px);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.bs *,
+.bs *::before,
+.bs *::after { box-sizing: border-box; }
+
+/* ---------- paper: header, hero, meta ---------- */
+
+.bsTop {
+  position: relative;
+  z-index: 3;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(22px, 4vh, 38px) 0 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid rgba(18, 53, 64, .16);
+}
+
+.bsBrand { text-decoration: none; display: block; }
+.bsBrand b {
+  display: block;
+  font: 500 13px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .38em;
+  color: #123540;
+}
+.bsBrand span {
+  display: block;
+  margin-top: 7px;
+  font: 300 9px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .22em;
+  color: #8a8570;
+}
+
+.bsSeaLink {
+  font: 400 9px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .2em;
+  color: #123540;
+  text-decoration: none;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(18, 53, 64, .3);
+  white-space: nowrap;
+}
+.bsSeaLink:hover { color: #a8894b; border-color: #a8894b; }
+
+.bsWrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  flex: 1;
+  padding: clamp(30px, 6vh, 64px) 0 0;
+}
+
+.bsKicker {
+  font: 400 9.5px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #a8894b;
+}
+.bsKicker span { color: #8d6c2a; }
+
+.bsHead {
+  margin-top: 18px;
+  font-family: "Playfair Display", "EB Garamond", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(46px, 8.1vw, 82px);
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: #0e2c35;
+}
+.bsHead span { display: block; }
+.bsHead span small {
+  font: 400 .21em/1 "IBM Plex Mono", monospace;
+  letter-spacing: .06em;
+  color: #8a8570;
+  margin-left: .12em;
+}
+.bsHead em {
+  display: block;
+  font-style: italic;
+  color: #1f6a78;
+}
+
+.bsLede {
+  margin-top: 20px;
+  max-width: 460px;
+  font: 300 15px/1.8 "IBM Plex Mono", monospace;
+  letter-spacing: .01em;
+  color: #5f7071;
+}
+
+.bsMeta {
+  position: absolute;
+  top: clamp(30px, 6vh, 64px);
+  right: 0;
+  text-align: right;
+}
+.bsMetaLine {
+  font: 300 9.5px/2 "IBM Plex Mono", monospace;
+  letter-spacing: .18em;
+  color: #8a8570;
+  text-transform: uppercase;
+}
+.bsMetaCoords { color: #1f4a52; }
+.bsMetaStatus { color: #1f4a52; }
+.bsMetaFix {
+  margin-top: 12px;
+  font: 300 9.5px/1.9 "IBM Plex Mono", monospace;
+  letter-spacing: .16em;
+  color: #a8894b;
+  text-transform: uppercase;
+}
+.bsMetaFix b { font-weight: 400; color: #8d6c2a; }
+
+/* ---------- the tear ---------- */
+
+.bsDeep {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: clamp(38px, 7vh, 66px);
+}
+
+/* wet tide mark bleeding up out of the water */
+.bsStain {
+  height: clamp(40px, 7vw, 64px);
+  background: linear-gradient(180deg, rgba(198, 175, 131, 0) 0%, rgba(180, 155, 108, .40) 100%);
+  pointer-events: none;
+}
+
+.bsEdge {
+  display: block;
+  width: 100%;
+  height: clamp(20px, 3vw, 30px);
+  margin-bottom: -1px;
+}
+
+.bsWater {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+    #2f7787 0%, #1a5162 16%, #0c303c 46%, #051d26 78%, #03121a 100%);
+  color: #eef8f8;
+}
+
+.bsSea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.bsSea-deep { opacity: .5; }
+
+.bsDeepIn {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 34px) clamp(20px, 5vw, 64px) 26px;
+}
+
+/* ---------- chart ---------- */
+
+.bsChart svg { display: block; width: 100%; height: auto; }
+.bsChartLbl {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  fill: #8fb6bc;
+}
+.bsChartLbl-now { fill: #d9b978; }
+.bsChart-empty {
+  border-top: 1px solid rgba(127, 182, 191, .28);
+  border-bottom: 1px solid rgba(127, 182, 191, .28);
+  padding: 26px 0;
+  font: 300 10px/1.6 "IBM Plex Mono", monospace;
+  letter-spacing: .16em;
+  color: #7fb6bf;
+  text-transform: uppercase;
+}
+
+/* ---------- figures ---------- */
+
+.bsStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 18px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(127, 182, 191, .28);
+}
+.bsStats div { min-width: 0; }
+.bsStats dt {
+  font: 400 8.5px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #6ba2ac;
+  margin-bottom: 9px;
+}
+.bsStats dd {
+  margin: 0;
+  font-family: "Playfair Display", "EB Garamond", Georgia, serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.1;
+  color: #eef8f8;
+  overflow-wrap: anywhere;
+}
+.bsStats dd small {
+  font: 300 .42em/1 "IBM Plex Mono", monospace;
+  letter-spacing: .08em;
+  color: #7fb6bf;
+}
+
+.bsNote {
+  margin-top: 24px;
+  max-width: 640px;
+  font: 300 10px/1.9 "IBM Plex Mono", monospace;
+  letter-spacing: .04em;
+  color: #8fb6bc;
+}
+
+/* ---------- buttons ---------- */
+
+.bsCta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+.bsBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 22px;
+  background: #eef8f8;
+  color: #0e2c35;
+  font: 500 9.5px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid #eef8f8;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.bsBtn:hover { background: #d9b978; border-color: #d9b978; color: #0e2c35; }
+.bsBtn-ghost { background: transparent; color: #cfe9ec; border-color: rgba(127, 182, 191, .45); }
+.bsBtn-ghost:hover { background: transparent; color: #ffffff; border-color: #cfe9ec; }
+
+.bsFoot {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 22px 0 26px;
+  font: 300 8.5px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: #8a8570;
+}
+.bsWater .bsFoot { color: #4f8089; padding: 26px 0 4px; }
+
+.bsLoading {
+  font: 300 10px/1.6 "IBM Plex Mono", monospace;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #8a8570;
+}
+
+/* gone state: paper with no water — the bottle is gone */
+.bsWrap-gone { max-width: 760px; }
+
+@media (max-width: 860px) {
+  .bsMeta {
+    position: static;
+    margin-top: 22px;
+    text-align: left;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    align-items: baseline;
+  }
+  .bsMetaFix { margin-top: 0; }
+  .bsMetaFix br { display: none; }
+  .bsMetaFix b { margin: 0 8px; }
+}
+
+@media (max-width: 680px) {
+  .bs { padding: 0 20px; }
+  .bsHead { font-size: clamp(42px, 12.5vw, 60px); }
+  .bsLede { font-size: 13.5px; line-height: 1.75; }
+  .bsStats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; }
+  .bsStats dd { font-size: 22px; }
+  .bsNote { font-size: 9.5px; line-height: 1.85; }
+  .bsBtn { flex: 1 1 auto; padding: 13px 14px; }
+  .bsFoot { padding-bottom: 22px; }
+  .bsWater .bsFoot { padding: 22px 0 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bsBtn { transition: none; }
+}

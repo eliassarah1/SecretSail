@@ -1,0 +1,144 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+  outline-color: #a5b4fc;
+}
+
+html, body {
+  width: 100vw;
+  background: linear-gradient(45deg, #D1E5F0, #F6F6F6, #D1E5F0, #F6F6F6, #D1E5F0) !important;
+}
+
+p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+.continer{
+  position: relative;
+  zIndex: 1;
+  /* centre the form in the viewport exactly like the landing page does, so a
+     dismissed info bar never nudges it (the bar is a fixed overlay, not flow) */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+}
+
+.HomePage {
+  height: 100%;
+  position: absolute;
+
+}
+
+/* .intro is a fixed overlay so dismissing the bar never shifts the form — it
+   behaves exactly like the bar on the landing page. The bar itself is styled
+   in IntroBar.css so both pages render it identically. */
+.intro {
+  position: fixed;
+  top: 76px;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.intro .introBar {
+  pointer-events: auto;
+}
+
+
+
+
+
+
+.HomePage .secondSection {
+  width: 100vw;
+  display: grid;
+  justify-content: center;
+  align-items: center;
+}
+
+/* The card sizes ITSELF (sendMessage.css: width: min(620px, 92%)). This page
+   used to force width: 90% here, which resolved against .Send — a shrink-to-fit
+   block only ~491px wide — so the logged-in card came out 442px while the
+   anonymous one measured 620px. Same component, two different cards. The width
+   belongs to the component, not to the page that hosts it, so this rule now
+   only nudges vertical placement. */
+.SendMessg {
+  margin-top: 0.5%;
+  z-index: 4;
+  /* The width has to be declared HERE, not only in sendMessage.css: `.continer`
+     is a flex column with `align-items:center`, so a flex child shrinks to fit
+     its content and IGNORES the `width:min(620px,92vw)` it would otherwise
+     inherit from the component sheet. Without this line the signed-in card
+     measured 451px while the anonymous one measured 620px. Values are copied
+     from sendMessage.css on purpose, so both pages show the identical card. */
+  width: min(620px, 92vw);
+}
+
+
+
+.HomePage .SelectedBox {
+  border: 1px solid rgb(177, 176, 176);
+}
+
+.HomePage .SendMessg p {
+  padding: 0;
+}
+
+.HomePage .SendMessg .loginText {
+  padding: 0;
+  font-size: 16px;
+  display: none;
+}
+
+.HomePage .SendMessg .homePageText {
+  display: none;
+}
+
+.welcome1 {
+  font-size: 20px;
+}
+
+.handPhoto {
+  width: 30px;
+  margin-top: -5px;
+}
+
+.homePagephoto.second {
+  position: absolute;
+  display: none;
+}
+
+@media screen and (max-width: 990px) {
+  .homePagephoto {
+    width: 100%;
+    margin: auto;
+    margin-top: 10px;
+  }
+  /* Width comes from the component (min(620px, 92%) of the real box), so the
+     signed-in card matches the anonymous one. This block used to pin 98% here,
+     which overrode that and left the two cards 22px apart on a phone. Only the
+     vertical rhythm and the AUTO side margins belong to this page. */
+  .HomePage .SendMessg {
+    margin: auto;
+    margin-bottom: 5px;
+    margin-top: 1%;
+  }
+  .homePagephoto {
+    position: absolute;
+    display: none;
+  }
+  .homePagephoto.second {
+    position: absolute;
+    display: block;
+  }
+}/*# sourceMappingURL=HomePage.css.map */

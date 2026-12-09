@@ -1,0 +1,222 @@
+import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { NavLink, useLocation } from "react-router-dom";
+import { useBetween } from "use-between";
+import Header from "../Header/Header";
+import SelectMessages from "../selectMessage/selectMessage";
+import './message.css'
+import ScrollImage from '../../../photo/scroll.png'
+import Video from '../../../photo/Inbox.mp4'
+import { ControlBar, Player } from "video-react";
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
+import api, { toUiMessage, isLoggedIn, stageLabel, formatDuration } from '../../../api';
+
+//   ------------------------------------ component for BOTH SEND and RECEIVED messages ---------------------------
+
+const Messages = () => {
+    // <get the data from rducers>
+    const state = useSelector((state) => state.data);
+    const { sendMessagesBox, setSendMessagesBox, receivedMessagesBox, setReceivedMessagesBox } = useBetween(state.useShareState);
+    // </get the data from rducers>
+
+    const [indexOfSelectMessage, setIndexOfSelectMessage] = useState(0)
+    const [screenWidth, setScreenWidth] = useState(window.innerWidth)
+
+
+
+    const location = useLocation();
+
+    var array = receivedMessagesBox;
+    if (location.pathname == "/SendMessages")
+        array = sendMessagesBox;
+
+    const [modleMessg, setModleMessg] = useState(false);
+
+    const handleModleMessg = () => setModleMessg(false);
+    const [loadError, setLoadError] = useState("");
+    useEffect(() => {
+        // load this box from the backend
+        let cancelled = false;
+        setLoadError("");
+        if (!isLoggedIn()) {
+            setLoadError("Please log in to see your messages");
+            if (location.pathname == "/SendMessages") setSendMessagesBox([]);
+            else setReceivedMessagesBox([]);
+            return () => { cancelled = true; };
+        }
+        const box = location.pathname == "/SendMessages" ? "sent" : "received";
+        api.messages(box)
+            .then((res) => {
+                if (cancelled) return;
+                const list = (res.messages || []).map(toUiMessage);
+                if (box === "sent") setSendMessagesBox(list);
+                else setReceivedMessagesBox(list);
+            })
+            .catch((err) => {
+                if (!cancelled) setLoadError(err.message);
+            });
+        return () => { cancelled = true; };
+    }, [location.pathname])
+
+    // A bottle washes in on its own schedule, so the inbox is polled instead of
+    // waiting for a manual refresh. The list is only swapped when the set of
+    // message ids actually changed — otherwise a poll would close whatever the
+    // reader has open and wipe the read markers every minute.
+    useEffect(() => {
+        if (location.pathname == "/SendMessages" || !isLoggedIn()) return;
+        const tick = () => {
+            api.messages("received")
+                .then((res) => {
+                    const list = (res.messages || []).map(toUiMessage);
+                    setReceivedMessagesBox((prev) => {
+                        const ids = (prev || []).map((m) => m.id).join(',');
+                        const next = list.map((m) => m.id).join(',');
+                        return ids === next ? prev : list;
+                    });
+                })
+                .catch(() => { });
+        };
+        const id = setInterval(tick, 60000);
+        return () => clearInterval(id);
+    }, [location.pathname])
+
+    const handleClickMessg = (index) => {
+
+        setIndexOfSelectMessage(index);
+
+        setModleMessg(true)
+
+        array[index].read = true;
+        api.markRead(array[index].id).catch(() => { });
+        for (var i = 0; i < array.length; i++) {
+            if (i == index)
+                array[index].openMessage = true;
+            else
+                array[i].openMessage = false;
+        }
+        if (location.pathname == "/SendMessages")
+            setSendMessagesBox([...array])
+        else
+            setReceivedMessagesBox([...array])
+
+
+    }
+
+    const handleRemoveItem = (id) => {
+        const deleteMessg = document.querySelector(`.message${id}`);
+
+        deleteMessg.classList.add("deleteMessg");
+        api.remove(id).catch(() => { });
+        setTimeout(() => {
+            if (location.pathname == "/SendMessages") {
+                setSendMessagesBox(sendMessagesBox.filter(item => item.id != id));
+                array = sendMessagesBox;
+            }
+            else {
+                setReceivedMessagesBox(receivedMessagesBox.filter(item => item.id != id));
+                array = receivedMessagesBox;
+            }
+        }, 200)
+    }
+    useEffect(() => {
+        setScreenWidth(window.innerWidth)
+
+    }, [window.innerWidth])
+
+
+
+    const messagesList = array.length ? (
+
+        array.map((item, i) => {
+            return (
+                <div key={i}
+                    id={i}>
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"></link>
+                    <div className={`message message${item.id}`}
+                        style={{ background: item.openMessage ? 'rgba(125, 172, 211, 0.5)' : 'rgb(255, 255, 255, 0.6)' }}
+
+                    >
+                        <img src={ScrollImage}></img>
+
+                        <div>
+                            <div style={{ display: 'flex', width: "100%", }}>
+                                {location.pathname == '/SendMessages' ? <h5 onClick={() => handleClickMessg(i)}>Message You Wrote</h5> : <h5 onClick={() => handleClickMessg(i)}>Message  from {item.country}</h5>}
+                                <div className="read" style={{ display: item.read ? 'none' : 'block' }}></div>
+                                <i className="fa fa-trash-o" aria-hidden="true" title="delete" onClick={() => handleRemoveItem(item.id)}></i>
+
+                            </div>
+                <div className="messageDetails" onClick={() => handleClickMessg(i)}>
+
+                                <div className="messageText">{item.messageText}</div>
+                                <span className=" messageDate">{item.date}</span>
+
+                            </div>
+                            {item.driftStatus && (
+                                <div className="messageDriftLine">
+                                    <span className={`driftChip stage-${item.driftStatus.stage}`}>
+                                        {stageLabel(item.driftStatus.stage)}
+                                    </span>
+                                    <span className="driftChipMeta">
+                                        {item.driftStatus.atSea
+                                            ? `${item.driftStatus.kmDone} km travelled · ${formatDuration(
+                                                  item.driftStatus.minutesToShore * 60000
+                                              )} to shore`
+                                            : `washed ashore · ${item.driftStatus.hoursInSurf < 48
+                                                  ? item.driftStatus.hoursInSurf + ' h'
+                                                  : item.driftStatus.daysInSurf + ' d'} in the surf`}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+
+                </div>
+            )
+        }).reverse()
+    ) : <div ></div>
+    return (
+
+        <div className="Messages">
+            <div style={{ zIndex: 4 }}>
+                <Header />
+            </div>
+
+            <div className="MessagesCont" >
+
+                <div className="Video">
+                    <Player autoPlay loop muted playsInline aspectRatio="2:1" src={Video} className="Video" >
+                        <ControlBar autoHide={false} />
+                    </Player>
+
+                </div>
+
+                {array.length == 0 && <div className="noMessg">{loadError ? loadError : "No message yet!!"}</div>}
+
+                <div className="MessagesBox" style={{ zIndex: 1 }} >{messagesList}</div>
+                <div style={{ width: '100%', zIndex: 0 }}  >
+                    <div className="selectMess"> <SelectMessages props={{ array: array, index: indexOfSelectMessage }} /> </div>
+                    {screenWidth <= 990 && <Modal show={modleMessg} onHide={handleModleMessg} size='lg' className="modle">
+
+                        <Modal.Body><SelectMessages props={{ array: array, index: indexOfSelectMessage }} /></Modal.Body>
+                        <Modal.Footer dir="auto">
+
+                            <Button className="btn btn-calendar-modal-cancel"
+                                onClick={handleModleMessg}>
+                                Close
+                            </Button>
+                        </Modal.Footer>
+
+                    </Modal>
+                    }
+
+                </div>
+            </div>
+
+
+        </div>
+
+    );
+}
+export default Messages;

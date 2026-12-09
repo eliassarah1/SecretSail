@@ -1,0 +1,760 @@
+/* The public sea — every bottle still out there. No session, no secrets:
+   dots on the water and the honest numbers that go with them. */
+
+.Sea {
+  min-height: 100vh;
+  width: 100%;
+  /* top padding clears the fixed Header bar (68px) so it never overlaps the
+     "back" line / heading now that the nav renders on this page too. */
+  padding: 84px 16px 60px;
+  display: flex;
+  justify-content: center;
+}
+
+.seaShell {
+  width: 100%;
+  max-width: 1040px;
+}
+
+/* ---------------------------------------------------------------- header */
+.seaHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.seaBack {
+  display: inline-block;
+  font-size: 13px;
+  color: #2f6f9f;
+  text-decoration: none;
+  margin-bottom: 10px;
+}
+
+.seaBack:hover { text-decoration: underline; }
+
+.seaHead h1 {
+  font-size: 30px;
+  color: #244a68;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+
+.seaSub {
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #6b7280;
+  margin: 0;
+}
+
+.seaTally {
+  display: flex;
+  gap: 10px;
+}
+
+.seaTallyItem {
+  background: rgba(47, 111, 159, 0.08);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 10px 18px;
+  text-align: center;
+  min-width: 96px;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.seaTallyItem:hover,
+.seaTallyItem:focus-visible {
+  background: rgba(47, 111, 159, 0.14);
+  outline: none;
+}
+
+.seaTallyItem:active { transform: translateY(1px); }
+
+.seaTallyItem.isActive {
+  background: #fff;
+  border-color: #2f6f9f;
+  box-shadow: 0 2px 10px rgba(47, 111, 159, 0.18);
+}
+
+.seaTallyItem.isActive b { color: #2f6f9f; }
+
+.seaTallyItem:focus-visible {
+  box-shadow: 0 0 0 3px rgba(47, 111, 159, 0.25);
+}
+
+.seaTallyItem b {
+  display: block;
+  font-size: 24px;
+  color: #244a68;
+  line-height: 1.1;
+}
+
+.seaTallyItem span {
+  display: block;
+  font-size: 11px;
+  color: #6f7f8c;
+  margin-top: 3px;
+}
+
+/* ------------------------------------------------------------------- map */
+.seaMapWrap {
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 18px;
+  padding: 14px 14px 8px;
+  box-shadow: 0 2px 12px rgba(47, 111, 159, 0.12);
+  margin-bottom: 18px;
+}
+
+.seaMapCanvas {
+  width: 100%;
+  height: 460px;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 0;
+  /* Leaflet paints its own grey (#ddd) wherever tiles do not (yet) cover the
+     viewport — visible as a grey box before tiles arrive or where the world
+     ends at low zoom. Painting the canvas sea-blue makes any uncovered space
+     read as open ocean instead. */
+  background: #dfe9f3;
+}
+
+.seaMapCanvas .leaflet-container {
+  background: #dfe9f3;
+}
+
+/* Safety net: a global `img { border-radius: 50% }` elsewhere once rounded the
+   map tiles into circles, leaving grey gaps between them. This keeps tiles
+   square no matter what any broad rule does. */
+.leaflet-container img,
+.leaflet-tile,
+.leaflet-tile-pane img {
+  border-radius: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.seaMapNote {
+  font-size: 11px;
+  font-style: italic;
+  color: #8d9aa5;
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+/* Leaflet pins are inline divs — the default PNG markers break under CRA. */
+.seaPin { background: transparent; border: none; }
+
+.seaPinDot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+  border: 2px solid #fff;
+  background: #2f6f9f;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.seaPinOrigin { background: #b9791f; }
+
+/* The list-selected bottle: a touch larger and ringed so the linked pin is
+   obvious on a busy map. */
+.seaPinSelected {
+  background: #1f8fd6;
+  box-shadow: 0 0 0 4px rgba(31, 143, 214, 0.35), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.seaPinMini {
+  position: relative;
+  display: block;
+  width: 8px;
+  height: 14px;
+  border-radius: 3px 3px 4px 4px;
+  background: linear-gradient(90deg, #2f4d39, #6fa085 55%, #2b4633);
+}
+
+.seaPinMini::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 5px;
+  background: linear-gradient(180deg, #b9895a 0 40%, #4f7d63 40% 100%);
+  border-radius: 1px;
+}
+
+/* ------------------------------------------------------------ empty/error */
+.seaEmpty {
+  text-align: center;
+  padding: 34px 16px;
+  color: #6b7280;
+}
+
+.seaEmpty p { margin: 4px 0; }
+
+.seaEmptyGlyph { font-size: 34px; line-height: 1; margin-bottom: 8px; }
+
+.seaEmptySub { font-size: 13px; color: #93a1ad; }
+
+.seaErr { color: #b23b3b; }
+
+/* ------------------------------------------------- session-ended notice
+ * A signed-in visitor whose session the server retired used to be dropped
+ * silently into the anonymous view: list and trail gone, nothing said why, and
+ * the page read as broken (2026-10-29). This banner names the cause and offers
+ * the fix. Kept in the parchment/gold palette so it belongs on the sea rather
+ * than looking like a system error. */
+.seaNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  background: #fdf6e3;
+  border: 1px solid #d9ae5c;
+  border-left: 4px solid #b9895a;
+  border-radius: 8px;
+  color: #5a3f22;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.seaNoticeText { flex: 1 1 220px; }
+
+.seaNoticeBtn {
+  flex: 0 0 auto;
+  display: inline-block;
+  padding: 8px 16px;
+  background: #7a4a26;
+  color: #fdf6e3;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.seaNoticeBtn:hover,
+.seaNoticeBtn:focus-visible {
+  background: #5a3317;
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------ list */
+.seaList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.seaCard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: 0.18s ease;
+  font-family: inherit;
+}
+
+.seaCard:hover { background: #fff; box-shadow: 0 2px 10px rgba(47, 111, 159, 0.14); }
+
+.seaCard.isSelected {
+  border-color: #2f6f9f;
+  background: #fff;
+}
+
+.seaCardBadge {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.seaCardBadge.drifting { background: #2f6f9f; }
+.seaCardBadge.waiting { background: #b9791f; }
+
+.seaCardWhere {
+  font-size: 14px;
+  font-weight: 600;
+  color: #244a68;
+}
+
+.seaCardMeta {
+  font-size: 12px;
+  color: #7a8894;
+}
+
+/* ------------------------------------------------------------------ foot */
+.seaFoot {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.seaCta {
+  display: inline-block;
+  background: #2f6f9f;
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 26px;
+  border-radius: 999px;
+  transition: 0.18s ease;
+}
+
+.seaCta:hover { background: #245a83; }
+
+@media screen and (max-width: 990px) {
+  .seaMapCanvas { height: 320px; }
+  .seaHead h1 { font-size: 25px; }
+  .seaTally { width: 100%; }
+  .seaTallyItem { flex: 1; }
+
+  /* Four statuses do not fit one 390px row (4 x 96px + gaps > screen). Use a
+     2x2 grid rather than clipping the "picked up" card off the right edge.
+     With three statuses the normal flex row still fits. */
+  .seaTally--four {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .seaTally--four .seaTallyItem { min-width: 0; }
+
+  /* "my bottles" is the only two-word label in the row. At 390px inside a 2x2
+     grid the card is ~150px wide, so it fits — but tighten the side padding so
+     it never wraps to a second line and changes the card height mid-tap. */
+  .seaTally--four .seaTallyItem { padding: 10px 8px; }
+  .seaTally--four .seaTallyItem span { white-space: nowrap; }
+}
+
+/* ---------------------------------------------------------------------------
+   ANONYMOUS SEA (not signed in)
+   A visitor with no account gets the sea as a broadcast, not a directory: the
+   map fills the screen as large as it reasonably can, and there is no list and
+   no tally beneath it. Nothing on screen says where a bottle came from or what
+   route it took — only that bottles are out there.
+   --------------------------------------------------------------------------- */
+.Sea--broadcast .seaShell {
+  /* Let the map use the height the list used to take. */
+  min-height: calc(100vh - 90px);
+}
+
+.Sea--broadcast .seaMapWrap {
+  margin-bottom: 8px;
+}
+
+.Sea--broadcast .seaMapCanvas {
+  /* Viewport-relative so the map is genuinely "big and clear" on a laptop and
+     on a phone, instead of a fixed 460px band with dead space under it. */
+  height: clamp(340px, 62vh, 720px);
+}
+
+.Sea--broadcast .seaHead p.seaSub {
+  /* Shorter copy for the anonymous view — the full one describes clicking a
+     bottle to trace its path, which anonymous visitors can no longer do. */
+  max-width: 62ch;
+}
+
+@media screen and (max-width: 990px) {
+  .Sea--broadcast .seaMapCanvas {
+    height: clamp(300px, 58vh, 560px);
+  }
+}
+
+.seaAnonNote {
+  margin: 10px auto 0;
+  max-width: 54ch;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(60, 90, 115, 0.75);
+}
+
+/* The travelled path of the selected bottle. A soft glow lifts the dashed
+   brass line off the blue sea tiles without competing with the pins.
+   NOTE: the class is applied on the PANE, not the <path> — Leaflet does not
+   carry a custom `className` from pathOptions onto the rendered path, so
+   styling the path via a custom class silently does nothing. The trail path is
+   the only overlay polyline on this map, so scoping to the overlay pane is
+   safe. Colour/weight/dash come from pathOptions in Sea.js. */
+.leaflet-overlay-pane path {
+  filter: drop-shadow(0 0 3px rgba(224, 180, 92, 0.55));
+}
+
+/* Region floats at world zoom — sea glass.
+   A patch of water with too many bottles to draw one by one is shown as a
+   single glass float: pale at the top left where the light hits it, deep navy
+   at the rim, a cork on top. The count is written inside when it is big
+   enough to matter; small patches stay as blank beads so the ocean does not
+   turn into a wall of numbers.
+   The class lands on the icon WRAPPER Leaflet creates, which by default is
+   .leaflet-div-icon (white box + border) — so the box has to be switched off
+   explicitly here. */
+.seaClusterIcon {
+  background: none;
+  border: 0;
+}
+.seaFloat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 26%,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(214, 240, 250, 0.92) 22%,
+    rgba(88, 173, 208, 0.95) 58%,
+    rgba(15, 71, 116, 0.98) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 3px 8px rgba(6, 36, 60, 0.38), inset 0 -3px 7px rgba(6, 36, 60, 0.32);
+  color: #06243c;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+/* the cork */
+.seaFloat::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 9px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #d8ab6b 0%, #b3823f 55%, #8a6231 100%);
+  box-shadow: 0 1px 2px rgba(60, 40, 10, 0.45);
+}
+.seaClusterIcon:hover .seaFloat,
+.seaClusterIcon:focus .seaFloat {
+  transform: scale(1.09);
+}
+@media (prefers-reduced-motion: reduce) {
+  .seaFloat {
+    transition: none;
+  }
+}
+
+/* Announced, never drawn: the float shows a bare number, the button needs a
+   sentence. */
+.seaSrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hover label: a small navy pill, not Leaflet's white tooltip box. */
+.seaClusterLabel {
+  background: #0d3b66;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(6, 36, 60, 0.3);
+  color: #fff;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+.seaClusterLabel::before {
+  display: none;
+}
+
+/* --------------------------------------------------------------- stacks
+   Bottles are thrown from cities. Nine bottles thrown from Beijing sit on one
+   point, so nine pins share one pixel and only the top one can be tapped — the
+   other eight were unreachable. Pins closer than GROUP_PX are drawn as ONE
+   float carrying the count; tapping it lists the bottles inside. */
+
+.seaMapStage {
+  position: relative;
+  border-radius: 12px;
+}
+
+.seaStackIcon { background: none; border: 0; }
+
+.seaStackFloat {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 2px solid #fff;
+  background: radial-gradient(circle at 32% 24%, #63a9d5, #2f6f9f 58%, #1b4870);
+  box-shadow: 0 2px 9px rgba(0, 0, 0, 0.38), inset 0 -4px 8px rgba(0, 0, 0, 0.16);
+  transition: transform 0.16s ease;
+}
+
+.seaStackIcon:hover .seaStackFloat,
+.seaStackIcon:focus .seaStackFloat { transform: scale(1.08); }
+
+/* The same little green bottle the single pins use, three of them: the float
+   reads as "a bundle of bottles", not as a different kind of thing. */
+.seaStackB {
+  position: relative;
+  width: 7px;
+  height: 12px;
+  border-radius: 3px 3px 4px 4px;
+  background: linear-gradient(90deg, #2f4d39, #7cb094 55%, #2b4633);
+}
+.seaStackB::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 4px;
+  background: #b9895a;
+  border-radius: 1px;
+}
+.seaStackB:nth-child(1) { transform: rotate(-14deg); }
+.seaStackB:nth-child(3) { transform: rotate(14deg); }
+
+/* Amber tag, the colour of a pin that is ashore — the number is the point. */
+.seaStackN {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #b9791f;
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seaStackFloat { transition: none; }
+}
+
+/* ---- the parchment card that lists a stack ---------------------------- */
+.seaStackSheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  max-height: 72%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #c9b391;
+  /* The same paper the message parchment uses, so a card on the water still
+     looks like it belongs to this project. */
+  background: url('./paper.jpg') center / cover no-repeat,
+    linear-gradient(180deg, #f8efd8, #efdfbc);
+  box-shadow: 0 -6px 22px rgba(20, 45, 65, 0.3);
+}
+
+.seaStackHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px 8px;
+  border-bottom: 1px dashed rgba(160, 130, 80, 0.5);
+  flex: 0 0 auto;
+}
+
+.seaStackSeal {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #2f6f9f;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex: 0 0 auto;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.seaStackTitle { flex: 1; min-width: 0; }
+.seaStackTitle b {
+  display: block;
+  font-family: 'MedievalSharp', cursive;
+  font-size: 15px;
+  font-weight: 400;
+  color: #4a3a1e;
+  line-height: 1.15;
+}
+.seaStackTitle small {
+  display: block;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 11.5px;
+  color: #7a6540;
+  margin-top: 1px;
+}
+
+.seaStackX {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(122, 101, 64, 0.12);
+  color: #6b5330;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.seaStackX:hover { background: rgba(122, 101, 64, 0.22); }
+
+.seaStackList { overflow: auto; -webkit-overflow-scrolling: touch; }
+
+.seaStackRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px dashed rgba(160, 130, 80, 0.38);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: #2a2418;
+}
+.seaStackRow:last-child { border-bottom: 0; }
+.seaStackRow:hover { background: rgba(255, 255, 255, 0.35); }
+.seaStackRow.isSelected { background: rgba(232, 163, 61, 0.22); }
+
+/* The row's own marker, the same dot as on the water. */
+.seaStackDot {
+  width: 19px;
+  height: 19px;
+  border-width: 1.5px;
+  flex: 0 0 auto;
+}
+.seaStackDot .seaPinMini { transform: scale(0.72); }
+
+.seaStackText { flex: 1; min-width: 0; }
+.seaStackText b {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1d4c71;
+  line-height: 1.2;
+}
+.seaStackText b em { font-style: normal; font-weight: 500; color: #5c6b74; }
+.seaStackText small {
+  display: block;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 12px;
+  color: #6f5d3d;
+  margin-top: 1px;
+}
+
+.seaStackGo { color: #a4854a; font-size: 17px; }
+
+.seaStackFoot {
+  flex: 0 0 auto;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 11px;
+  color: #7a6540;
+  padding: 5px 12px 7px;
+  text-align: center;
+  border-top: 1px dashed rgba(160, 130, 80, 0.4);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+@media screen and (max-width: 990px) {
+  .seaStackSheet { max-height: 76%; }
+}
+
+/* ---------------------------------------------------- simulation OFF here
+   The sea page carries NO weather simulation: no sun, no moon, no stars, no
+   drifting mist, no sky wash. The route list in seaLayer.js already refuses to
+   mount the layer on /Sea, but a browser holding an older bundle can still
+   paint it, and the layer repaints itself on a 5-minute timer, resize and
+   visibility change.
+
+   These rules are scoped to .Sea (this page's root) so they cannot reach the
+   header, the menus or any other page. If a seal-* node ever lands inside this
+   page it is not painted, not animated and not clickable.
+   Every selector below is a descendant of .Sea — grep this file and you will
+   find no rule here that escapes the page. */
+.Sea #sea-layer,
+.Sea .seal-wash,
+.Sea .seal-sun,
+.Sea .seal-moon,
+.Sea .seal-stars,
+.Sea .seal-star,
+.Sea .seal-mist {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+
+/* The layer is a direct child of <body>, not of .Sea, so it cannot be reached
+   from the block above. Hide it from the document root only while the sea page
+   is the active one. Sea.js adds .sea-sim-off to <html> on mount and removes it
+   on unmount, so no other page is ever affected. */
+html.sea-sim-off #sea-layer,
+html.sea-sim-off .seal-wash,
+html.sea-sim-off .seal-sun,
+html.sea-sim-off .seal-moon,
+html.sea-sim-off .seal-stars,
+html.sea-sim-off .seal-star,
+html.sea-sim-off .seal-mist {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}

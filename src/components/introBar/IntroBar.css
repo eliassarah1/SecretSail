@@ -1,0 +1,163 @@
+/* Reusable dismissible intro bar — reads as a message that washed up in a
+   glass bottle: dark sea glass, a sliver of sunlight, and a seal-like count
+   that hands over to a "Got it" button. Shared by landing page and Home. */
+.introBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(620px, 92vw);
+  margin: 0 auto 14px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(150, 225, 255, 0.28);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(127, 209, 255, 0.20), transparent 58%),
+    linear-gradient(145deg, rgba(8, 46, 70, 0.88), rgba(10, 32, 48, 0.92));
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  box-shadow:
+    0 12px 30px rgba(3, 20, 32, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  animation: introBarIn 0.45s cubic-bezier(0.22, 0.85, 0.3, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Slow glint of light travelling along the glass edge. */
+.introBar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(180, 240, 255, 0.10) 48%, transparent 60%);
+  transform: translateX(-120%);
+  animation: introGlint 5.5s ease-in-out 1s infinite;
+}
+
+@keyframes introGlint {
+  0%, 62% { transform: translateX(-120%); }
+  88%, 100% { transform: translateX(120%); }
+}
+
+@keyframes introBarIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Hand-written tag: this is a note, not a banner. */
+.introBar .introIcon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #062231;
+  background: linear-gradient(160deg, #c9efff, #7fd1ff);
+  box-shadow: 0 0 12px rgba(127, 209, 255, 0.45);
+}
+
+.introBar .introText {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  letter-spacing: 0.005em;
+  color: rgba(232, 246, 255, 0.86);
+  text-align: left;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.introBar .introTitle {
+  font-weight: 700;
+  color: #eaf8ff;
+  letter-spacing: 0.01em;
+}
+
+/* A wax-seal style counter: quiet, small, tabular so it doesn't jitter. */
+.introBar .introCount {
+  flex-shrink: 0;
+  min-width: 30px;
+  text-align: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: #bfeaff;
+  background: rgba(127, 209, 255, 0.12);
+  border: 1px solid rgba(127, 209, 255, 0.30);
+  animation: sealPulse 1s ease-in-out infinite;
+}
+
+@keyframes sealPulse {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
+
+.introBar .introBtn {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border: 1px solid rgba(200, 240, 255, 0.55);
+  border-radius: 999px;
+  background: linear-gradient(160deg, #ffffff, #d8f1ff);
+  color: #07303f;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(127, 209, 255, 0.55);
+  animation: introBtnIn 0.35s ease-out, btnHalo 2.4s ease-out 0.4s 2;
+  transition: transform 0.15s, filter 0.15s;
+}
+
+@keyframes introBtnIn {
+  from { opacity: 0; transform: translateY(4px) scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes btnHalo {
+  from { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(127, 209, 255, 0.5); }
+  to   { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 0 12px rgba(127, 209, 255, 0); }
+}
+
+.introBar .introBtn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.introBar .introBtn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* When the count finishes, the bar settles into a calmer "ready" state. */
+.introBar.isReady {
+  border-color: rgba(150, 225, 255, 0.42);
+}
+
+@media screen and (max-width: 990px) {
+  .introBar {
+    width: 92%;
+    max-width: 520px;
+    padding: 10px 11px 10px 13px;
+    gap: 9px;
+    border-radius: 14px;
+  }
+  .introBar .introText { font-size: 12.5px; line-height: 1.42; }
+  .introBar .introBtn { padding: 7px 12px; font-size: 11.5px; }
+  .introBar .introCount { min-width: 26px; font-size: 11px; padding: 3px 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .introBar,
+  .introBar::after,
+  .introBar .introCount,
+  .introBar .introBtn {
+    animation: none;
+  }
+}

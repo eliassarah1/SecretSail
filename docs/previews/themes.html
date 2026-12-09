@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecretSail — full-site themes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#0a0d0f;color:#dfe6ea;font-family:'EB Garamond',Georgia,serif;padding:24px 18px 60px}
+  h1{font-size:20px;margin:0 0 4px}
+  .lede{margin:0 0 26px;font-size:13px;opacity:.6;max-width:80ch;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(3,390px);gap:26px 22px;justify-content:center}
+
+  /* phone frame */
+  .phone{
+    width:390px;height:756px;border-radius:26px;overflow:hidden;position:relative;
+    box-shadow:0 24px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+    display:flex;flex-direction:column;
+    background:var(--bg);
+    color:var(--ink2);
+  }
+  .label{font-family:'Poppins',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+    opacity:.55;margin:0 0 7px 4px;color:#cfd8de}
+
+  /* header */
+  .hdr{display:flex;align-items:center;gap:9px;padding:13px 14px;background:var(--hdr);backdrop-filter:blur(6px)}
+  .logo{width:34px;height:34px;border-radius:50%;background:#2f6f9f;display:grid;place-items:center;
+    font-family:'Poppins',sans-serif;font-size:8px;color:#fff;line-height:1;text-align:center;letter-spacing:.5px;
+    background-image:url("logo.jpg");background-size:cover;background-position:center;
+    box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+  .brand{font-size:16px;color:var(--ink);letter-spacing:.3px}
+  .brand small{display:block;font-size:8.5px;letter-spacing:1.2px;text-transform:uppercase;opacity:.55;font-family:'Poppins',sans-serif}
+  .menu-btn{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+    background:var(--pill);color:var(--ink);font-family:'Poppins',sans-serif;font-size:9px;letter-spacing:1.4px;border:1px solid var(--line)}
+  .wheel{width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor;position:relative;opacity:.85}
+  .wheel::after{content:'';position:absolute;inset:3px;border-radius:50%;border:1px solid currentColor}
+
+  /* dropdown */
+  .drop{margin:0 12px;border-radius:14px;overflow:hidden;background:var(--menu);border:1px solid var(--line);
+    box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .drop a{display:block;padding:10px 13px;text-decoration:none;color:var(--ink2);border-bottom:1px solid var(--line)}
+  .drop a:last-child{border-bottom:0}
+  .drop b{display:block;font-size:12.5px;color:var(--ink);font-weight:500}
+  .drop span{font-size:10px;opacity:.6}
+
+  /* body */
+  .body{padding:14px;overflow:hidden;flex:1;display:flex;flex-direction:column}
+  .h{font-size:24px;margin:2px 0 2px;color:var(--ink)}
+  .sub{font-size:11.5px;opacity:.65;margin:0 0 12px}
+  .card{background-color:#efe3c8;background-image:url("paper.jpg");background-size:cover;background-position:center;
+    border-radius:3px;padding:14px 13px 26px;box-shadow:0 12px 26px rgba(0,0,0,.45);position:relative;
+    font-family:var(--f);font-size:var(--fs);line-height:var(--lh);color:var(--tpink)}
+  .card .tag{font-family:'Poppins',sans-serif;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;opacity:.6;
+    display:flex;align-items:center;gap:5px;margin-bottom:8px;color:var(--tpink)}
+  .card .seal{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .row{display:flex;gap:8px;margin-top:13px}
+  .btn{flex:1;text-align:center;padding:10px;border-radius:999px;background:var(--accent);color:var(--onaccent);
+    font-family:'Poppins',sans-serif;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:auto 0 0}
+  .stat{background:var(--pill);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+  .stat b{display:block;font-size:15px;color:var(--ink)}
+  .stat span{font-family:'Poppins',sans-serif;font-size:7.5px;letter-spacing:1px;text-transform:uppercase;opacity:.6}
+
+  /* footer */
+  .foot{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 14px;border-top:1px solid var(--line)}
+  .donate{display:flex;align-items:center;gap:6px;background:#000;color:#f0d79a;border-radius:999px;padding:7px 12px;
+    font-family:'Poppins',sans-serif;font-size:9.5px;letter-spacing:.8px}
+  .coin{width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,#f5d98e,#b8862b)}
+  .foot small{font-size:9px;opacity:.45}
+</style>
+</head>
+<body>
+<h1>SecretSail — full-site themes</h1>
+<p class="lede">Six themes, one per message type: page background, header, rope menu, buttons, stat cards and footer all take the type's colour. The sheet you read stays the same original parchment — only the world around it changes.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const THEMES = [
+  { key:'secret', name:'Secret — deep navy night',
+    bg:'linear-gradient(180deg,#0d1a26 0%,#060d13 100%)', hdr:'rgba(9,20,29,.85)', menu:'rgba(14,29,40,.96)',
+    pill:'rgba(140,180,215,.10)', line:'rgba(150,190,220,.16)', ink:'#e8eef4', ink2:'#c3d2de',
+    accent:'#2f6f9f', onaccent:'#ffffff',
+    f:"'EB Garamond', Georgia, serif", fs:'15px', lh:'1.5', tpink:'#2b3a67',
+    text:'I never told anyone this.\nSome nights I still walk past your old street.' },
+  { key:'confession', name:'Confession — grey overcast',
+    bg:'linear-gradient(180deg,#2b2e31 0%,#16181a 100%)', hdr:'rgba(24,26,28,.9)', menu:'rgba(38,41,44,.97)',
+    pill:'rgba(255,255,255,.07)', line:'rgba(255,255,255,.14)', ink:'#eceae6', ink2:'#c8c6c2',
+    accent:'#7d8a99', onaccent:'#12161a',
+    f:"'Caveat', cursive", fs:'19px', lh:'24px', tpink:'#3f4750',
+    text:'I broke something of yours and let\nyou believe it was the wind.' },
+  { key:'apology', name:'Apology — cold fog',
+    bg:'linear-gradient(180deg,#28343d 0%,#141c22 100%)', hdr:'rgba(20,29,35,.9)', menu:'rgba(35,46,54,.97)',
+    pill:'rgba(180,210,230,.09)', line:'rgba(175,205,225,.16)', ink:'#e6eef3', ink2:'#bfcfd9',
+    accent:'#5d7a90', onaccent:'#ffffff',
+    f:"'EB Garamond', Georgia, serif", fs:'15px', lh:'1.5', tpink:'#33475b',
+    text:'I am sorry for the way I left.\nYou deserved a conversation.' },
+  { key:'motivation', name:'Motivation — gold noon',
+    bg:'linear-gradient(180deg,#fdf3d9 0%,#f6e2b4 100%)', hdr:'rgba(255,249,232,.9)', menu:'rgba(255,251,241,.98)',
+    pill:'rgba(180,140,40,.10)', line:'rgba(150,110,30,.18)', ink:'#2b2313', ink2:'#4a3f28',
+    accent:'#c8952b', onaccent:'#201a08',
+    f:"'Poppins', sans-serif", fs:'13px', lh:'1.6', tpink:'#191919',
+    text:'You are not behind.\nYou are early, in a race nobody told you about.' },
+  { key:'diary', name:'Diary — warm lamp',
+    bg:'linear-gradient(180deg,#33291c 0%,#171208 100%)', hdr:'rgba(26,20,12,.9)', menu:'rgba(47,38,25,.97)',
+    pill:'rgba(235,200,140,.09)', line:'rgba(235,200,140,.15)', ink:'#f1e5cd', ink2:'#cfc0a4',
+    accent:'#a8843f', onaccent:'#1a1408',
+    f:"'IBM Plex Mono', monospace", fs:'12px', lh:'19px', tpink:'#566058',
+    text:'14 March. Still no answer.\nWrote three letters, sent none.' },
+  { key:'gratitude', name:'Gratitude — first light',
+    bg:'linear-gradient(180deg,#eef3e2 0%,#d7e2c8 100%)', hdr:'rgba(250,253,244,.9)', menu:'rgba(252,254,248,.98)',
+    pill:'rgba(110,140,90,.10)', line:'rgba(100,130,85,.18)', ink:'#24301f', ink2:'#43503c',
+    accent:'#8a9a7b', onaccent:'#16200f',
+    f:"'EB Garamond', Georgia, serif", fs:'15px', lh:'1.5', tpink:'#3d4a40',
+    text:'Thank you for the year you\ncarried me without saying so.' },
+];
+
+const grid = document.getElementById('grid');
+for (const t of THEMES) {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<p class="label">${t.name}</p>`;
+  const p = document.createElement('div');
+  p.className = 'phone';
+  p.style.setProperty('--bg', t.bg);
+  p.style.setProperty('--hdr', t.hdr);
+  p.style.setProperty('--menu', t.menu);
+  p.style.setProperty('--pill', t.pill);
+  p.style.setProperty('--line', t.line);
+  p.style.setProperty('--ink', t.ink);
+  p.style.setProperty('--ink2', t.ink2);
+  p.style.setProperty('--accent', t.accent);
+  p.style.setProperty('--onaccent', t.onaccent);
+  p.style.setProperty('--f', t.f);
+  p.style.setProperty('--fs', t.fs);
+  p.style.setProperty('--lh', t.lh);
+  p.style.setProperty('--tpink', t.tpink);
+  p.innerHTML = `
+    <div class="hdr">
+      <div class="logo"></div>
+      <div class="brand">SecretSail<small>a secret told to the sea</small></div>
+      <div class="menu-btn"><span class="wheel"></span>MENU</div>
+    </div>
+    <div class="drop">
+      <a href="#"><b>Send a Message</b><span>write a secret and set it adrift</span></a>
+      <a href="#"><b>Your Bottles</b><span>the secrets you set adrift</span></a>
+      <a href="#"><b>The Sea</b><span>every bottle still adrift</span></a>
+    </div>
+    <div class="body">
+      <h2 class="h">The sea</h2>
+      <p class="sub">Every bottle still out there, right now.</p>
+      <div class="card">
+        <div class="tag"><span class="seal"></span>${t.key}</div>
+        <div style="white-space:pre-line">${t.text}</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>41</b><span>at sea</span></div>
+        <div class="stat"><b>14</b><span>unclaimed</span></div>
+        <div class="stat"><b>2</b><span>ashore</span></div>
+      </div>
+      <div class="row"><div class="btn">Send</div><div class="btn ghost">Keep</div></div>
+    </div>
+    <div class="foot">
+      <div class="donate"><span class="coin"></span>Donate</div>
+      <small>Privacy · Terms</small>
+    </div>`;
+  wrap.appendChild(p);
+  grid.appendChild(wrap);
+}
+</script>
+</body>
+</html>

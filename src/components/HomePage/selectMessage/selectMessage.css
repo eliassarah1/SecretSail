@@ -1,0 +1,325 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  outline-color: #a5b4fc;
+}
+
+html, body {
+  width: 100vw;
+  background: linear-gradient(45deg, #D1E5F0, #F6F6F6, #D1E5F0, #F6F6F6, #D1E5F0) !important;
+}
+
+p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+.Video {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: -50px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.SelectMessages {
+  position: relative;
+  margin: 20px 10px 10px 2px;
+  /* One scroller only, on the modal body. The card must GROW with its text so
+     the paper edge, corners and shadow travel with the words; when this was
+     `overflow-y:auto` + `max-height:90vh` the sheet stayed pinned and the text
+     slid underneath it, and the × scrolled out of reach. */
+  overflow: visible;
+  /* THE PAPER IS DRAWN AT ITS NATURAL SIZE, NEVER STRETCHED.
+     This card has to GROW with its text (that is the scroll fix), so on a long
+     bottle it is ~1000px tall on a phone while only ~370px wide. With
+     `background-size: cover` the image had to fill the HEIGHT: a 612x409
+     texture was blown up 2.46x (drawn at 1507x1007 CSS px) and, having no
+     detail left at that scale, read as vertically streaked and muddy. The old
+     card never showed this because `max-height: 90vh` kept it ~760px tall, so
+     cover only ever scaled ~1.86x.
+     `auto` draws the texture 1:1 in CSS px at ANY card height, so it looks
+     exactly as crisp as it did before the card was allowed to grow.
+     A 1000px sheet needs several tiles, and the texture is NOT seamless: its
+     bottom row differs from its top row by 5.7x a normal row step, so plain
+     repetition paints a hard horizontal band every 409px. `paper-tile.jpg` is
+     therefore the texture with its own vertical mirror stacked under it
+     (612x818, mean RGB unchanged at 216.7/186.9/130.9). Both joins in that
+     image measure a 0.0 step against a normal adjacent-row step of 3.0, so it
+     is seamless by construction and can simply repeat. Nothing is stretched at
+     any card height. */
+  background-image: url("../../../assets/paper-tile.jpg");
+  background-size: 612px 818px;
+  background-repeat: repeat-y;
+  background-position: center top;
+  background-attachment: scroll;
+  /* Parchment under the last line even on a very long bottle. Same shade as
+     the texture so a seam or the last row never shows a colour break. */
+  background-color: #e8d9b5;
+  max-height: none;
+  max-width: 95vw;
+  height: auto;
+  border-radius: 40px;
+  z-index: 0;
+  padding: 50px 30px;
+}
+
+.SelectMessages .details {
+  padding: 20px;
+  font-size: 22px;
+  line-height: 1.55;
+  color: #2f3a44;
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+}
+
+.SelectMessages h3 {
+  position: relative;
+  white-space: pre-wrap;
+}
+
+.SelectMessages .date {
+  color: rgb(88, 88, 88);
+}
+
+/* The way out of the mobile reader: a small round x pinned to the parchment
+   card's own top-right corner. It is drawn inside the card (the caller passes
+   onClose only from the phone modal), so it sits on the paper — not floating
+   out on the modal shell behind it.
+   It is `sticky`, not `absolute`: on a bottle longer than the screen the
+   absolute version scrolled up out of the viewport with the words and left the
+   reader with no way to close it. Sticky keeps it on the card's corner as the
+   paper travels, so the exit is always in reach. */
+.SelectMessages .modleClose {
+  position: sticky;
+  top: 0;
+  float: right;
+  margin-right: -10px;
+  margin-top: -36px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  line-height: 1;
+  color: #2f3a44;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.SelectMessages .modleClose:hover {
+  background: #fff;
+  transform: scale(1.06);
+}
+
+.SelectMessages .modleClose:active {
+  transform: scale(0.96);
+}
+
+/* ---------------------------------------------------------------- sea link
+   The bridge from a bottle's own page out to the same bottle on the shared
+   sea. A brass-rimmed brass button: the compass rose from the sender's own
+   drift view sits in the ring, so the button and the map read as one object. */
+.SelectMessages .seeOnSea {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin: 14px 20px 4px;
+  padding: 9px 22px 9px 10px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #f0e2bd;
+  background: linear-gradient(180deg, #1d4a68, #0d2a3d);
+  box-shadow: inset 0 0 0 2px #c9a658, 0 4px 13px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.2s ease;
+}
+
+.SelectMessages .seeOnSea:hover {
+  box-shadow: inset 0 0 0 2px #e6c46e, 0 0 22px rgba(201, 166, 88, 0.4), 0 6px 15px rgba(0, 0, 0, 0.55);
+}
+
+/* The compass rose — the same face the drift map draws, set in a brass ring. */
+.SelectMessages .seeOnSeaRose {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3e7c4 0 44%, #c9a658 46% 100%);
+  box-shadow: inset 0 0 0 1px rgba(90, 70, 20, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.SelectMessages .seeOnSeaNeedle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 25px;
+  transform: translate(-50%, -50%) rotate(30deg);
+  transform-origin: center;
+  background: linear-gradient(180deg, #d64b3a 0 50%, #ece3c8 50% 100%);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.SelectMessages .seeOnSea:hover .seeOnSeaNeedle {
+  transform: translate(-50%, -50%) rotate(400deg);
+}
+
+.SelectMessages .seeOnSeaNp {
+  position: absolute;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #6b551d;
+}
+.SelectMessages .seeOnSeaNp.nN { top: 0; left: 50%; transform: translateX(-50%); }
+.SelectMessages .seeOnSeaNp.nE { right: 2px; top: 50%; transform: translateY(-50%); }
+.SelectMessages .seeOnSeaNp.nS { bottom: 0; left: 50%; transform: translateX(-50%); }
+.SelectMessages .seeOnSeaNp.nW { left: 2px; top: 50%; transform: translateY(-50%); }
+
+.SelectMessages .seeOnSeaText { line-height: 1.1; }
+
+.SelectMessages .seeOnSeaArrow {
+  flex: 0 0 auto;
+  font-size: 15px;
+  transition: transform 0.25s ease;
+}
+
+.SelectMessages .seeOnSea:hover .seeOnSeaArrow { transform: translate(3px, -3px); }
+
+/* Respect people who would rather not have things moving on the page. */
+@media (prefers-reduced-motion: reduce) {
+  .SelectMessages .seeOnSeaNeedle { transition: none; }
+}
+
+@media screen and (max-width: 990px) {
+  .SelectMessages {
+    margin: auto;
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   The bottle arrives as its type (tokens: src/typeThemes.js).
+   Only the HAND travels — font, size, ink. The paper is the original vintage
+   parchment on both ends, so a confession looks handwritten on the same sheet
+   the sender wrote it on, not on a different sheet.
+   ========================================================================== */
+.SelectMessages .typeTag {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 20px 0;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tt-accent, #8d2f3c);
+}
+
+.SelectMessages .typeTagSeal {
+  align-self: center;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--tt-accent, #8d2f3c);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+  flex: 0 0 auto;
+}
+
+.SelectMessages .typeTag i {
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #6f6f6f;
+}
+
+/* The words themselves sit on the paper they were written on. */
+.SelectMessages .messageTextSelect {
+  font-family: var(--tt-font, 'EB Garamond', Georgia, serif);
+  font-size: var(--tt-size, 20px);
+  line-height: var(--tt-line-height, 1.55);
+  color: var(--tt-ink, #2f3a44);
+  white-space: pre-wrap;
+  /* A bottle holding one very long unbroken string — a URL, a keyboard mash,
+     no spaces at all — used to push the parchment past the right edge of the
+     window and give the whole page a horizontal scrollbar (measured at
+     1440px: document 1750px wide, 310px of sideways scroll). `anywhere` lets
+     the paper stay inside the viewport while normal words still wrap the way
+     they always did. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* --------------------------------------------------------------------------
+   Actions under a bottle you wrote: find it on the sea, and share the voyage.
+   The share button is deliberately quiet — it must never look like a way to
+   publish the message. What it shares is the same thing a stranger can see on
+   the public page: where it left, where it is, how far it has come.
+   -------------------------------------------------------------------------- */
+.SelectMessages .selectActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 20px 4px;
+}
+
+.SelectMessages .selectActions > .seeOnSea {
+  margin: 0;
+}
+
+.SelectMessages .shareBottleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid rgba(43, 58, 103, 0.42);
+  border-radius: 999px;
+  background: transparent;
+  color: #2b3a67;
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.SelectMessages .shareBottleBtn:hover {
+  background: rgba(43, 58, 103, 0.08);
+  border-color: rgba(43, 58, 103, 0.7);
+}
+
+.SelectMessages .shareBottleBtn:focus-visible {
+  outline: 2px solid #2b3a67;
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .SelectMessages .selectActions {
+    margin: 12px 14px 2px;
+    gap: 8px;
+  }
+  .SelectMessages .shareBottleBtn,
+  .SelectMessages .selectActions > .seeOnSea {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/*# sourceMappingURL=selectMessage.css.map */

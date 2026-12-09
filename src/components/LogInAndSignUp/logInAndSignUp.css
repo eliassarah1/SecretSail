@@ -1,0 +1,1131 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins&display=swap");
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+  outline-color: #a5b4fc;
+}
+
+html, body {
+  width: 100vw;
+  background: linear-gradient(45deg, #D1E5F0, #F6F6F6, #D1E5F0, #F6F6F6, #D1E5F0) !important;
+}
+
+p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+
+
+.FisrtPage {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  /* Column at EVERY width. This used to be `row` above 990px, which put the
+     form and the Log in / Sign up button side by side on desktop — the button
+     was supposed to be under the form there too. Column also lets the form
+     keep its own centred width instead of being stretched to 739px by the
+     row's stretch behaviour. */
+  flex-direction: column;
+}
+
+/* ---- the brand lockup, top-left (mirrors the in-app header) ---- */
+.landingBrand {
+  position: fixed;
+  top: 18px;
+  left: 22px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.landingLogo {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #eaf6ff, #7fc4e8 60%, #2f86b8);
+  box-shadow: 0 8px 22px rgba(6, 32, 50, 0.3);
+}
+
+.landingLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landingBrandText b {
+  display: block;
+  font-family: "Poppins", sans-serif;
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(6, 32, 50, 0.45);
+}
+
+.landingBrandText i {
+  display: block;
+  font-style: normal;
+  font-family: "Poppins", sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: -2px;
+  text-shadow: 0 2px 8px rgba(6, 32, 50, 0.45);
+}
+
+/* ---- the small Log in / Sign up button ---- */
+/* It no longer floats in the top-right corner. It is passed into the message
+   form's action row, so it sits immediately to the RIGHT of Send on the same
+   centred axis. These rules strip the old fixed positioning and restyle it to
+   match the Send button, so the pair reads as one row of actions.
+
+   Sizing: same 160px width and 15px radius as Send, so the two buttons are the
+   same object at two different ranks (primary / secondary). */
+.authOpenBtn {
+  /* Task 15: sits ABOVE the sea layer. The sea layer is z-index 1, and a static
+     pill (z-index auto) let the night wash paint over it, dimming the label to
+     roughly 45% and capping contrast near 2:1. "The sea" button already carries
+     z-index 20 for the same reason, so this matches it. The pill's box is
+     identical: position stays in flow and nothing shifts. */
+  position: relative;
+  z-index: 20;
+  /* Secondary door, not a co-equal action: narrower, shorter and set in
+     smaller type than Send so the eye lands on Send first. */
+  width: auto;
+  min-width: 0;
+  margin: 10px auto 0;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  /* Readability fix (Task 15): the pill used a 22% white wash, so at night it
+     sat on a pale sea and white text fell to about 1.4-1.8:1. A deeper, more
+     opaque navy makes the pill its own known surface, so the contrast no
+     longer depends on what the sea layer happens to paint behind it, and it
+     reads the same in all four phases. Shape, size, type and position are
+     unchanged. */
+  background: rgba(10, 30, 50, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #f2f7fb;
+  font-family: "Poppins", sans-serif;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  cursor: pointer;
+  display: block;
+  box-shadow: none;
+  flex: 0 0 auto;
+  text-shadow: 0 1px 4px rgba(6, 32, 50, 0.45);
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.authOpenBtn:hover {
+  background: rgba(255, 255, 255, 0.85);
+  color: #1276a8;
+  border-color: #fff;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Phones: the button now stands alone under the form (it no longer shares a
+   row with Send), so it keeps its natural width and its own centred margin. */
+@media screen and (max-width: 640px) {
+  .authOpenBtn {
+    margin-top: 8px;
+    padding: 5px 14px;
+    font-size: 12px;
+  }
+}
+/* The sea entry point on the landing page. Now anchored to the BOTTOM-RIGHT
+   corner of the viewport, diagonally opposite the Donate chest (bottom-left),
+   so neither one can sit on top of the other and neither crowds the brand.
+   Sizes are unchanged — only the anchor moved. */
+.landingSeaBtn {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  top: auto;
+  left: auto;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 214, 245, 0.5);
+  background: rgba(8, 44, 70, 0.34);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(6, 32, 50, 0.26);
+  transition: background 0.25s, transform 0.25s, border-color 0.25s;
+}
+.landingSeaWave {
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 0.3s ease;
+}
+.landingSeaText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.landingSeaText b {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.landingSeaText i {
+  font-size: 10.5px;
+  font-style: normal;
+  opacity: 0.72;
+  letter-spacing: 0.02em;
+}
+.landingSeaBtn:hover {
+  background: rgba(8, 44, 70, 0.56);
+  border-color: rgba(160, 214, 245, 0.9);
+  transform: translateY(-1px);
+}
+.landingSeaBtn:hover .landingSeaWave { transform: translateX(3px) rotate(-8deg); }
+
+/* Support tip jar — deliberately demoted.
+   It used to sit in the top-right stack directly under "Log in / Sign up",
+   where it was easy to hit by mistake on the way to auth, and it read as a
+   second primary button. It is now a small, quiet anchor in the BOTTOM-LEFT
+   corner: out of the auth path, low contrast, no pill, no shadow — so it reads
+   as a small note from the author rather than an action of the site. */
+.supportBtn-DEPRECATED-unused {
+  position: fixed;
+  bottom: 16px;
+  left: 20px;
+  top: auto;
+  right: auto;
+  /* A fixed element with BOTH left+right (or top+bottom) set and no width
+     stretches to fill that axis. This small inline link must never do that —
+     pinning the free edges to `auto` and sizing to content keeps its hit area
+     at the size of the words, so it can never swallow taps meant for the form. */
+  width: fit-content;
+  height: auto;
+  max-width: 60vw;
+  z-index: 19;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: none;
+  opacity: 0.75;
+  transition: opacity 0.25s, color 0.25s;
+}
+.supportBtn-DEPRECATED-unused .supportHeart {
+  color: rgba(255, 143, 171, 0.8);
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.25s, color 0.25s;
+}
+.supportBtn-DEPRECATED-unused:hover {
+  background: none;
+  border: none;
+  transform: none;
+  box-shadow: none;
+  opacity: 1;
+  color: rgba(255, 255, 255, 0.92);
+}
+.supportBtn-DEPRECATED-unused:hover .supportHeart {
+  transform: scale(1.2);
+  color: #ff8fab;
+}
+
+@media screen and (max-width: 640px) {
+  /* keep the bottom-right anchor on phones; only the padding tightens.
+     Do NOT reintroduce top/left here — it would drag the button back to the
+     corner the brand sits in. */
+  .landingSeaBtn { bottom: 10px; right: 10px; padding: 8px 14px 8px 11px; }
+  .landingSeaText i { display: none; }
+  .supportBtn-DEPRECATED-unused { bottom: 10px; left: 14px; font-size: 11px; }
+}
+
+/* ---- duplicate .authOpenBtn block REMOVED.
+   There used to be a second full .authOpenBtn + :hover definition here, a
+   leftover from when the button floated top-right. Being later in the file it
+   overrode the real definition at the top on every rule it repeated, so the
+   button kept rendering at the old 160px / 15px / 8px-0 padding no matter
+   what the top block said. One button, one definition. ---- */
+
+/* ---- the optional tip jar is defined ABOVE (demoted to the bottom-left).
+        The old top-right pill block lived here and is intentionally gone:
+        it overrode the demoted styling and put the button back in the auth
+        path. ---- */
+
+/* ---- the top bar on the public page ----
+   Same geometry as the signed-in `.seaBar` (68px tall, 22px side padding), so
+   the music button lands in the identical spot on both pages. The logo is
+   drawn here too, because the anonymous page has no Header component to carry
+   it — without it the bar would be an empty strip with one drifting button in
+   the right corner, not a bar. */
+.landingBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 68px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 22px;
+  pointer-events: none; /* only the children take taps; the strip never does */
+}
+
+.landingBarLogo {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: block;
+  margin-right: 30px;
+  pointer-events: auto;
+}
+
+.landingBarLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.landingBarSpacer {
+  flex: 1;
+}
+
+/* The music button itself is the shared component — no local override. Only
+   its tap target is re-enabled, since the bar it sits in is transparent to
+   pointer events. */
+.landingBar .musicBtn {
+  pointer-events: auto;
+  /* the signed-in header gives the sound control `margin-right: 12px` before
+     the account mark. There is no account mark here, but keeping the same
+     offset means the button is at the same distance from the right edge on
+     both pages — which is what "same position" means in practice. */
+  margin-right: 12px;
+}
+
+@media screen and (max-width: 640px) {
+  .landingBar {
+    padding: 0 12px;
+    height: 60px;
+  }
+  .landingBarLogo {
+    width: 36px;
+    height: 36px;
+    margin-right: 12px;
+  }
+  /* Full width at this size, so the pill's right edge lands on the same
+     12px gutter as the logo's left edge. */
+  .landingBar .musicBtn {
+    margin-right: 0;
+  }
+}
+
+/* ---- the dismissible info bar pinned under the top edge of the landing page ---- */
+.landingIntro {
+  position: fixed;
+  top: 76px;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.landingIntro .introBar {
+  pointer-events: auto;
+}
+
+@media screen and (max-width: 640px) {
+  .landingIntro {
+    top: 66px; /* clear of the 60px bar on a phone — was 76px and overlapped */
+  }
+  .landingIntro .introBar {
+    width: 94vw;
+  }
+}
+
+/* ---- TASK 5E-4 (G-1): one-shot "your account was deleted" confirmation ----
+ * Sits in the same band as the intro bar, in the same fixed/centred shell, so it
+ * belongs to the page rather than floating as a foreign toast. Deliberately the
+ * calm sea-blue rather than a warning red: the action succeeded. Only the
+ * dismiss affordance is subtle, because the sentence is the message. */
+.landingNotice {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(640px, 92vw);
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(23, 43, 77, 0.94);
+  color: #f6f6f6;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(10, 25, 47, 0.28);
+}
+
+.landingNotice button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.landingNotice button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.landingNotice button:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 2px;
+}
+
+@media screen and (max-width: 640px) {
+  .landingNotice {
+    top: 66px;
+    width: 94vw;
+    font-size: 13px;
+  }
+}
+
+/* ---- the centered auth modal over the sea ---- */
+.authScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 32, 50, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: authScrimIn 0.25s ease-out;
+}
+
+@keyframes authScrimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.authModal {
+  position: relative;
+  width: min(420px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  animation: authModalIn 0.32s cubic-bezier(0.22, 0.85, 0.3, 1);
+}
+
+@keyframes authModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the auth card itself: frosted glass so the sea reads through it */
+.authModal .LogInform {
+  width: 100%;
+  padding: 40px 32px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow: 0 24px 60px rgba(6, 32, 50, 0.45);
+  text-align: center;
+  margin: 0;
+}
+
+.authClose {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.authClose:hover { background: rgba(255, 255, 255, 0.4); }
+
+/* the modal text needs to read on glass */
+.authModal .LogInform .header h1 { color: #fff; }
+.authModal .LogInform .header p { color: rgba(255, 255, 255, 0.85); }
+.authModal .LogInform p { color: rgba(255, 255, 255, 0.85); }
+.authModal .LogInform a { color: #bfe8ff; }
+.authModal .LogInform .input input {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.authModal .LogInform .input input::placeholder { color: rgba(255, 255, 255, 0.7); }
+.authModal .LogInform .input i { color: rgba(255, 255, 255, 0.8); }
+.authModal .or { color: rgba(255, 255, 255, 0.85); }
+.authModal .or:before, .authModal .or:after { background-color: rgba(255, 255, 255, 0.55); }
+.authModal .signup-btn.google {
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #209bdd;
+}
+
+/* ---- the sign-up CTA: a real, visible second action, not a sentence link ---- */
+.authDivider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.authDivider::before,
+.authDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.authSignupCta {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(191, 232, 255, 0.95);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-family: "Poppins", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.22s, border-color 0.22s, transform 0.22s;
+}
+.authSignupCta:hover,
+.authSignupCta:focus-visible {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: #ffffff;
+  outline: none;
+}
+.authSignupCta:active {
+  transform: scale(0.985);
+}
+
+.authSignupNote {
+  margin: 9px 0 0 !important;
+  font-size: 11.5px !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.authForgot {
+  margin-top: 18px !important;
+}
+.authModal .authForgot a {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.authModal .authForgot a:hover { color: #ffffff; }
+
+.welcome {
+  text-align: center;
+  width: 100%;
+  margin-top: 20px;
+  font-size: 30px;
+  font-weight: bold;
+  color: #209bdd;
+}
+
+.LogInform {
+  width: 100%;
+  padding: 45px 32px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 2px 4px 8px rgba(107, 114, 128, 0.2509803922);
+  text-align: center;
+  z-index: 1;
+  position: relative;
+  display: block;
+  margin: auto;
+  margin-top: 5px;
+}
+
+.LogInform .header {
+  margin-bottom: 48px;
+}
+
+.LogInform .header h1 {
+  font-weight: bolder;
+  font-size: 25px;
+  color: #209bdd;
+}
+
+.LogInform .input {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.LogInform .input input {
+  width: 100%;
+  border: none;
+  padding: 8px 40px;
+  border-radius: 4px;
+  background-color: #f3f4f6;
+  color: #1f2937;
+  font-size: 16px;
+  margin-top: 5px;
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.LogInform .input input::-moz-placeholder {
+  color: #6b7280;
+}
+
+.LogInform .input input::placeholder {
+  color: #6b7280;
+}
+
+.LogInform .input i {
+  top: 50%;
+  width: 36px;
+  position: absolute;
+  transform: translateY(-30%);
+  color: #6b7280;
+  font-size: 16px;
+}
+
+.signup-btn {
+  width: 160px;
+  border: none;
+  padding: 8px 0;
+  margin: 10px 0;
+  border-radius: 4px;
+  background-color: #209bdd;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.signup-btn:active {
+  color: #209bdd;
+  transition: all 0.3s ease;
+  background-color: #fff;
+  border: 1px solid #209bdd;
+}
+
+.signup-btn:hover {
+  color: #209bdd;
+  transition: all 0.3s ease;
+  background-color: #fff;
+  border: 1px solid #209bdd;
+}
+
+.FisrtPage a {
+  color: #0074b3;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.LogInform .error {
+  color: red;
+  font-size: 13px;
+  position: absolute;
+  margin-top: -30px;
+}
+
+.fa-eye-slash,
+.fa-eye {
+  margin-left: -40px;
+  cursor: pointer;
+}
+
+.FisrtPage .or {
+  overflow: hidden;
+  text-align: center;
+  color: #333;
+}
+
+.FisrtPage .or:before,
+.FisrtPage .or:after {
+  background-color: #333;
+  content: "";
+  display: inline-block;
+  height: 1px;
+  position: relative;
+  vertical-align: middle;
+  width: 30%;
+}
+
+.FisrtPage .or:before {
+  right: 0.5em;
+  margin-left: -50%;
+}
+
+.FisrtPage .or:after {
+  left: 0.5em;
+  margin-right: -50%;
+}
+
+.signup-btn.google {
+  color: #209bdd;
+  border: 1px solid #209bdd;
+  background-color: rgba(243, 244, 246, 0.6);
+  margin: auto;
+  margin-top: 10px;
+  width: 75%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.signup-btn.google:hover {
+  background-color: #209bdd;
+  color: #f3f4f6;
+  border: 1px solid #209bdd;
+}
+
+.FisrtPage img {
+  height: 25px;
+  width: 25px;
+}
+
+@media screen and (max-width: 990px) {
+  /* keep the message form centered on the sea (was display:block, which threw
+     it to the top and let it fill the screen) */
+  .FisrtPage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* 64px clears the 60px bar, but the intro banner is ~95px tall and sits
+       BELOW the bar (top: 66px on a phone, so it reaches ~161px). The form
+       must start under that, or the banner's card covers the parchment's top
+       edge — which is exactly what it did. 172px = banner bottom + breathing
+       room. */
+    padding: 172px 0 92px;
+    box-sizing: border-box;
+  }
+  .authOpenBtn {
+    /* width comes from the base rule (auto, sized to text) — do not pin it
+       back to 160px here, that would undo the smaller secondary style. */
+    width: auto;
+  }
+  .supportBtn-DEPRECATED-unused {
+    /* MUST NOT set top/right here. The demoted button is anchored by
+       bottom+left; adding top+right as well gives it all four offsets with no
+       width, which stretches the anchor across the entire phone screen and
+       makes every tap anywhere open the tip jar. Only position it on the same
+       two edges it already uses. */
+    bottom: 10px;
+    left: 14px;
+    padding: 4px 2px;
+    font-size: 11px;
+  }
+  .landingBrand {
+    top: 12px;
+    left: 12px;
+    gap: 8px;
+  }
+  .landingLogo { width: 36px; height: 36px; }
+  .landingBrandText b { font-size: 16px; }
+  .landingBrandText i { display: none; }
+  .authModal .LogInform {
+    width: 100%;
+    padding: 32px 22px;
+  }
+}/*# sourceMappingURL=logInAndSignUp.css.map */
+/* Public "see the sea" link on the login card — a quiet second door that lets
+   a visitor browse the bottles without an account. */
+.seaLinkRow {
+  margin-top: 6px;
+  text-align: center;
+}
+
+.seaLink {
+  display: inline-block;
+  color: #cfe9ff;
+  text-decoration: none;
+  font-size: 14px;
+  opacity: 0.85;
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.seaLink:hover {
+  opacity: 1;
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ bot check
+ * Wrapper for the Cloudflare Turnstile challenge on the signup form. Scoped to
+ * .turnstile-box on purpose (no bare universal selectors — an unscoped rule is
+ * what greyed out the map tiles once) so nothing here can leak into the rest
+ * of the page. The widget itself is an iframe Cloudflare sizes; the container
+ * only centres it and reserves the vertical space so the SIGN UP button does
+ * not jump when the challenge finishes loading.
+ */
+.turnstile-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 78px;
+  margin: 4px 0 10px;
+  width: 100%;
+}
+
+.turnstile-failed {
+  margin-top: 6px;
+  color: #a33;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ------------------------------------------------- password strength hint
+ * Sits directly under the signup password field. Scoped to .pwHint so it
+ * cannot affect the login form or anything else in the modal. Red-amber while
+ * the password fails a rule, muted green once it passes — same wording as the
+ * server so a user never sees two different explanations for one rejection.
+ */
+.pwHint {
+  font-size: 12px;
+  line-height: 1.35;
+  margin: -2px 0 8px 2px;
+  text-align: left;
+  max-width: 100%;
+}
+
+.pwHint-bad {
+  color: #b4552b;
+}
+
+.pwHint-ok {
+  color: #3f7d5a;
+}
+
+/* ---- Task 9: always-visible rule checklist + service banner ----------
+   The checklist replaces the old hint that only appeared after typing.
+   Colours are the same family as the card: muted slate for un-met rules
+   (#4a5a68 = 6.05:1 on the cream card), sea-green for met ones
+   (#2f6b48 = 6.0:1), so both states clear 4.5:1. */
+.ruleList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: -2px 0 10px 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  color: #4a5a68;
+}
+
+.ruleHead {
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #4a5a68;
+  opacity: .85;
+  margin-bottom: 1px;
+}
+
+.ruleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #4a5a68;
+}
+
+.ruleMark {
+  flex: 0 0 auto;
+  width: 12px;
+  text-align: center;
+  color: #7a8794;
+}
+
+.ruleRow.ruleOk {
+  color: #2f6b48;
+}
+
+.ruleRow.ruleOk .ruleMark {
+  color: #2f6b48;
+  font-weight: 700;
+}
+
+.ruleLabel {
+  flex: 1 1 auto;
+}
+
+.ruleCount {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #4a5a68;
+  opacity: .9;
+}
+
+/* Service failures. Deliberately NOT the red field-error look: amber card,
+   left rule, a "Service" tag, and plain words that say it is not the
+   password's fault. #4a3208 on #fff3d1 is ~11:1. */
+.svcBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  text-align: left;
+  background: #fff3d1;
+  border: 1px solid #e2c27a;
+  border-left: 4px solid #b4552b;
+  border-radius: 8px;
+  color: #4a3208;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.svcTag {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #b4552b;
+  color: #fff6e8;
+}
+
+.svcText {
+  flex: 1 1 auto;
+}
+
+@media screen and (max-width: 420px) {
+  .ruleList { font-size: 11.5px; }
+  .svcBanner { font-size: 12.5px; padding: 8px 9px; }
+}
+
+/* ===================================================================
+   SIGN-UP CARD — match the phone reference (dark glass, nothing under
+   the fields). Every selector is scoped to :has(.SignUp) so the Log In
+   panel and the rest of the site keep their current look.
+   =================================================================== */
+.authModal .LogInform:has(.SignUp) {
+  width: 100%;
+  max-width: 432px;
+  margin: 0 auto;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 26px 20px 22px;
+  border-radius: 26px;
+  background: rgba(30, 41, 51, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* heading */
+.authModal .LogInform:has(.SignUp) .SignUp .header {
+  margin: 0 0 18px;
+  padding: 0;
+}
+.authModal .LogInform:has(.SignUp) .SignUp .header h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  text-align: center;
+  margin: 0;
+}
+
+/* inline error sits under the heading, never over it */
+.authModal .LogInform:has(.SignUp) .error {
+  position: static;
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* fields */
+.authModal .LogInform:has(.SignUp) .input {
+  position: relative;
+  margin: 0 0 12px;
+}
+.authModal .LogInform:has(.SignUp) .input input {
+  width: 100%;
+  height: 46px;
+  padding: 0 42px 0 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 15px;
+  box-shadow: none;
+}
+.authModal .LogInform:has(.SignUp) .input input::placeholder {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 15px;
+}
+.authModal .LogInform:has(.SignUp) .input input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.authModal .LogInform:has(.SignUp) .input i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+  pointer-events: none;
+}
+.authModal .LogInform:has(.SignUp) .input i.fa-user,
+.authModal .LogInform:has(.SignUp) .input i.fa-envelope,
+.authModal .LogInform:has(.SignUp) .input i.fa-lock {
+  left: 16px;
+}
+.authModal .LogInform:has(.SignUp) .input i.fa-eye,
+.authModal .LogInform:has(.SignUp) .input i.fa-eye-slash {
+  left: auto;
+  right: 14px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* bot check */
+.authModal .LogInform:has(.SignUp) .cf-turnstile,
+.authModal .LogInform:has(.SignUp) > div > div[class*="turnstile"] {
+  margin: 14px 0 0;
+}
+
+/* SIGN UP — centred, narrower than the card */
+.authModal .LogInform:has(.SignUp) .signup-btn {
+  display: block;
+  width: 232px;
+  max-width: 100%;
+  height: 46px;
+  margin: 16px auto 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: #2196f3;
+  color: #ffffff;
+  font-size: 15px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.authModal .LogInform:has(.SignUp) .signup-btn:hover {
+  background: #1d8ae0;
+}
+
+/* divider + Log in pill */
+.authModal .LogInform:has(.SignUp) .authDivider {
+  margin: 24px 0 14px;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.88);
+}
+.authModal .LogInform:has(.SignUp) .authDivider::before,
+.authModal .LogInform:has(.SignUp) .authDivider::after {
+  background-color: rgba(255, 255, 255, 0.42);
+}
+.authModal .LogInform:has(.SignUp) .authSignupCta {
+  display: block;
+  width: 100%;
+  height: 46px;
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.authModal .LogInform:has(.SignUp) .authSignupCta:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.authModal .LogInform:has(.SignUp) .authSignupNote {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.62);
+  text-align: center;
+}
+
+/* the removed checklist leaves no gap behind */
+.authModal .LogInform:has(.SignUp) .ruleList { display: none; }
+
+/* Typing-time checks: appear under a field only once it has content. */
+.authModal .LogInform:has(.SignUp) .liveChecks {
+  list-style: none;
+  margin: -4px 0 12px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  text-align: left;
+}
+.authModal .LogInform:has(.SignUp) .liveChecks li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.authModal .LogInform:has(.SignUp) .liveChecks .checkPending {
+  color: rgba(255, 255, 255, 0.62);
+}
+.authModal .LogInform:has(.SignUp) .liveChecks .checkOk {
+  color: #93e0b6;
+}

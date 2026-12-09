@@ -1,0 +1,114 @@
+/* Accessibility floor: headings only a screen reader sees, and touch targets
+   that meet the 44x44 rule without redrawing anything.
+
+   Kept in its own file so the compiled design.css is never hand-edited. */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Touch targets -------------------------------------------------------
+   Visual size stays exactly as designed. An invisible ::after pad grows the
+   hit area to 44px, so nothing moves on screen. The pads are transparent and
+   sit above the text, but they are inside the element, so clicks still land on
+   the link/button itself. */
+
+.legal-links a {
+  position: relative;
+}
+
+.legal-links a::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.SendMessg .expandBtn,
+.introBar .introBtn {
+  position: relative;
+}
+
+.SendMessg .expandBtn::after,
+.introBar .introBtn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+/* The intro pill is wider than 44px; keep the pad at least as wide as the pill
+   so the whole label stays tappable. */
+.introBar .introBtn::after {
+  width: max(44px, 100%);
+}
+
+/* ---- The remaining small targets ------------------------------------------
+   Links get an invisible pad (no visual change at all). Real buttons and form
+   controls get a 44px minimum height, which costs a few pixels of height and
+   nothing else. */
+
+/* NOTE: .landingBrand is deliberately NOT in this list. It is
+   `position: fixed` (top-left header brand) and setting position: relative
+   here would out-rank that rule — it did, and the logo dropped into the flow
+   on top of the message sheet. It gets a plain min-height instead, below. */
+.bsBrand,
+.bsSeaLink,
+.seaBack,
+.brand,
+.legal-back a {
+  position: relative;
+}
+
+.bsBrand::after,
+.bsSeaLink::after,
+.seaBack::after,
+.brand::after,
+.legal-back a::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.landingBrand {
+  /* 36px tall on phones by design; 44 keeps the whole lockup tappable without
+     touching its fixed position. */
+  min-height: 44px;
+}
+
+.sendMessg-btn,
+.SelectedBox,
+.authOpenBtn,
+.musicBtn,
+.supportChest-floating,
+.landingSeaBtn,
+.bsBtn {
+  min-height: 44px;
+}
+
+.musicBtn {
+  min-width: 44px;
+}
+
+/* The account avatar stays 40px on phones: the account menu's centring maths
+   is written against that number (see Header.css), so growing it would push
+   the menu off-centre. It is a large, isolated target; 40 is accepted here. */
+

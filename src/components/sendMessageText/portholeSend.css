@@ -1,0 +1,147 @@
+/* The Send control as a brass porthole.
+   See PortholeSend.js for the why. Motion is transform/opacity only, so it
+   stays on the compositor and costs nothing on a mid-range phone. */
+
+.portholeSend {
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease, box-shadow 0.25s ease;
+}
+
+.portholeSend svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Instant press feedback: the button reacts before anything else happens. */
+.portholeSend:active {
+  transform: scale(0.96);
+}
+
+.portholeSend:hover {
+  box-shadow: 0 0 0 6px rgba(227, 199, 149, 0.14);
+}
+
+.portholeSend:focus-visible {
+  outline: 3px solid #e3c795;
+  outline-offset: 3px;
+}
+
+.portholeSend:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* --- resting ------------------------------------------------------------ */
+.phEngrave {
+  transition: opacity 0.18s ease;
+}
+
+.phBottle,
+.phBubbles,
+.phDrown,
+.phAdrift {
+  opacity: 0;
+}
+
+/* --- casting ------------------------------------------------------------ */
+.portholeSend.is-casting .phEngrave {
+  opacity: 0;
+}
+
+.portholeSend.is-casting .phBottle {
+  opacity: 1;
+  animation: phDrop 0.55s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+.portholeSend.is-casting .phBubbles {
+  opacity: 0.6;
+  animation: phBubbles 0.55s ease-out both;
+}
+
+.portholeSend.is-casting .phBubbles circle:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.portholeSend.is-casting .phBubbles circle:nth-child(3) {
+  animation-delay: 0.09s;
+}
+
+.portholeSend.is-casting .phBubbles circle:nth-child(4) {
+  animation-delay: 0.03s;
+}
+
+@keyframes phDrop {
+  from {
+    transform: translateY(-16px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(16px) scale(0.94);
+    opacity: 0.55;
+  }
+}
+
+@keyframes phBubbles {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.75;
+  }
+  to {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+
+/* --- adrift ------------------------------------------------------------- */
+.portholeSend.is-adrift .phEngrave {
+  opacity: 0;
+}
+
+.portholeSend.is-adrift .phDrown {
+  opacity: 0.5;
+  transition: opacity 0.35s ease;
+}
+
+.portholeSend.is-adrift .phAdrift {
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+/* Phones: a little smaller, still far above the 44px floor. */
+@media (max-width: 520px) {
+  .portholeSend {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+/* Anyone who asked the OS for less motion gets the states, not the theatre. */
+@media (prefers-reduced-motion: reduce) {
+  .portholeSend,
+  .phEngrave,
+  .phBottle,
+  .phBubbles,
+  .phDrown,
+  .phAdrift {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .portholeSend.is-casting .phBottle {
+    opacity: 1;
+  }
+}

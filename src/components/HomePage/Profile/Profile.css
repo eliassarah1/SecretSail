@@ -1,0 +1,634 @@
+/* ===========================================================================
+   PROFILE — the ship's log
+   ---------------------------------------------------------------------------
+   Replaces a fixed dark rectangle with a page built on the project's idea: you
+   have no face and no address here, you have a mark and a record of what the
+   water took and gave back.
+
+   Layout notes:
+   · the page is a single centred column, so it reads the same at 1440px and at
+     390px without a separate mobile mode
+   · every value is a real one (counts from the API, the account's own join
+     date) — nothing is decorative filler
+   · colour comes from the sea palette already used on the landing page
+   =========================================================================== */
+
+/* NOTE: no bare `*` or `img` selectors in this file. A bare `img {}` rule here
+   once rounded every Leaflet map tile and greyed out the whole Sea page. All
+   rules below are scoped to .ProfilePage. */
+
+.ProfilePage {
+  min-height: 100vh;
+  width: 100%;
+  padding: 96px 20px 60px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(47, 111, 159, 0.16), transparent 70%),
+    linear-gradient(180deg, #0b2537 0%, #0e3349 45%, #0a1f2f 100%);
+  font-family: "Poppins", sans-serif;
+  color: #eaf4fb;
+}
+
+/* The Inbox.mp4 film strip is a decorative BAND, never a veil.
+   BUGFIX: `.Video` (Header.css) is `position: fixed; width: 100%` with no
+   z-index, so on this page it floated over the whole log. With opacity 0.5 it
+   became a washed-out sheet of video haze on top of the text — "too
+   transparent, can't see anything". It is now clipped to a thin strip at the
+   top of the page, dimmed, and pushed BEHIND the content. */
+.ProfilePage .Video {
+  top: 0;
+  left: 0;
+  height: 96px;
+  margin-top: 0;
+  overflow: hidden;
+  opacity: 0.22;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 62%, transparent 100%);
+}
+.ProfilePage .Video > div,
+.ProfilePage .Video .video-react {
+  width: 100%;
+}
+
+/* ---- the centred column ---- */
+.ProfilePage .profileLog {
+  position: relative;
+  z-index: 2;
+  width: min(640px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: logIn 0.45s ease both;
+}
+
+@keyframes logIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ============================== the mark ============================== */
+
+.ProfilePage .logMark {
+  position: relative;
+  width: 148px;
+  height: 148px;
+}
+
+/* A slow outer ring, like a bearing taken on a still night. Purely decorative,
+   and it is the only animation on the page besides the panel fade. */
+.ProfilePage .markRing {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  padding: 4px;
+  background: conic-gradient(from 220deg, #a0d6f5, #2f6f9f, #a0d6f5);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
+}
+
+.ProfilePage .logMark .imgProfile {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  padding: 0;
+  background: #0d2c40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ProfilePage .logMark .imgProfile img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.ProfilePage .logMark .avatarMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #2f6b96, #103145 72%);
+  font-size: 62px;
+  line-height: 1;
+  user-select: none;
+}
+
+.ProfilePage .markEdit {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(160, 214, 245, 0.45);
+  background: #123c56;
+  color: #cfe3f2;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: background 0.2s, transform 0.2s, color 0.2s;
+}
+
+.ProfilePage .markEdit:hover {
+  background: #a0d6f5;
+  color: #0b2537;
+  transform: translateY(-1px);
+}
+
+/* =========================== who you are =========================== */
+
+.ProfilePage .logIdentity {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.ProfilePage .logName {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  margin: 0;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ProfilePage .logMarkName {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: #a0d6f5;
+  letter-spacing: 0.02em;
+}
+
+.ProfilePage .logJoined {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: rgba(234, 244, 251, 0.5);
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+}
+
+/* ============================= the tally ============================= */
+
+.ProfilePage .logTally {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-top: 30px;
+}
+
+.ProfilePage .tallyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 22px 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(160, 214, 245, 0.16);
+  background: rgba(255, 255, 255, 0.045);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.ProfilePage .tallyCard:hover {
+  background: rgba(160, 214, 245, 0.1);
+  border-color: rgba(160, 214, 245, 0.4);
+  transform: translateY(-2px);
+}
+
+.ProfilePage .tallyNum {
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1;
+  color: #a0d6f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.ProfilePage .tallyLabel {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(234, 244, 251, 0.75);
+  margin-top: 6px;
+}
+
+.ProfilePage .tallyHint {
+  font-size: 11px;
+  color: rgba(234, 244, 251, 0.42);
+  text-align: center;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* ======================= the story, told in order =======================
+   The page is a sequence, not a settings screen: i) the mark you chose,
+   ii) what you gave the sea, iii) what came back. A thin thread joins the
+   steps so the eye reads them as one story rather than three boxes. */
+
+.ProfilePage .logStep {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(160, 214, 245, 0.6);
+}
+
+.ProfilePage .logMarkWhy {
+  margin: 12px auto 0;
+  max-width: 42ch;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(234, 244, 251, 0.52);
+}
+
+.ProfilePage .logMarkWhy em {
+  font-style: italic;
+  color: rgba(234, 244, 251, 0.78);
+}
+
+/* the thread between step i and the two that follow */
+.ProfilePage .logThread {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: 26px;
+  height: 46px;
+}
+
+.ProfilePage .threadDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(160, 214, 245, 0.5);
+}
+
+.ProfilePage .threadLine {
+  flex: 1;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(160, 214, 245, 0.42), rgba(160, 214, 245, 0.08));
+}
+
+/* ---- the two steps that carry the numbers ---- */
+
+.ProfilePage .logTally {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-top: 0;
+}
+
+.ProfilePage .tallyCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 26px 14px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(160, 214, 245, 0.16);
+  background:
+    radial-gradient(120% 130% at 50% -20%, rgba(160, 214, 245, 0.1), transparent 62%),
+    rgba(255, 255, 255, 0.035);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.ProfilePage .tallyCard:hover {
+  background:
+    radial-gradient(120% 130% at 50% -20%, rgba(160, 214, 245, 0.18), transparent 62%),
+    rgba(160, 214, 245, 0.07);
+  border-color: rgba(160, 214, 245, 0.4);
+  transform: translateY(-2px);
+}
+
+/* the roman step number, sat quietly in the corner */
+.ProfilePage .tallyStep {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(160, 214, 245, 0.42);
+}
+
+.ProfilePage .tallyNum {
+  font-size: 42px;
+  font-weight: 300;
+  line-height: 1;
+  color: #a0d6f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.ProfilePage .tallyLabel {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(234, 244, 251, 0.75);
+  margin-top: 6px;
+}
+
+.ProfilePage .tallyHint {
+  font-size: 11px;
+  color: rgba(234, 244, 251, 0.42);
+  text-align: center;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* ---- where this person is in the story, in one sentence ---- */
+
+.ProfilePage .logChapter {
+  width: 100%;
+  margin-top: 22px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border-left: 2px solid rgba(160, 214, 245, 0.45);
+  background: rgba(160, 214, 245, 0.055);
+}
+
+.ProfilePage .chapterKicker {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(160, 214, 245, 0.72);
+  margin-bottom: 7px;
+}
+
+.ProfilePage .chapterLine {
+  margin: 0;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: rgba(234, 244, 251, 0.88);
+}
+
+/* ---- the line worth keeping ---- */
+
+.ProfilePage .logKeep {
+  width: 100%;
+  margin: 26px 0 0;
+  padding: 0 6px;
+  text-align: center;
+}
+
+.ProfilePage .logKeep blockquote {
+  margin: 0;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: clamp(17px, 2.4vw, 21px);
+  font-style: italic;
+  line-height: 1.5;
+  color: rgba(191, 228, 251, 0.92);
+}
+
+.ProfilePage .logKeep figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin-top: 12px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(234, 244, 251, 0.34);
+}
+
+/* the email fact, demoted to a footnote where it belongs */
+.ProfilePage .logFoot {
+  margin: 18px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  color: rgba(234, 244, 251, 0.32);
+}
+
+/* ============================= actions ============================= */
+
+.ProfilePage .logActions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.ProfilePage .logAction {
+  flex: 1;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: #a0d6f5;
+  color: #08263c;
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.ProfilePage .logAction:hover {
+  background: #bfe4fb;
+  transform: translateY(-1px);
+}
+
+.ProfilePage .logAction.ghost {
+  background: transparent;
+  border-color: rgba(160, 214, 245, 0.32);
+  color: #cfe3f2;
+}
+
+.ProfilePage .logAction.ghost:hover {
+  background: rgba(160, 214, 245, 0.1);
+  border-color: rgba(160, 214, 245, 0.6);
+}
+
+/* ============================== the modal ============================== */
+
+/* The editor lives in a dark sea modal rather than a blue Bootstrap default,
+   so it reads as part of the same page. */
+/* NOTE: `.modle` is load-bearing. A global rule elsewhere in the bundle,
+   `.modal.modle .modal-content { background: transparent }`, outranked the
+   plain `.profileModal .modal-content` (equal specificity, declared later), so
+   the profile modal rendered with NO background — the page behind it showed
+   through and the form was unreadable ("too transparent, can't see anything").
+   Matching the two-class form here, plus the extra `.profileModal`, wins. */
+.modal.modle.profileModal .modal-content {
+  background: #0d2a3d;
+  border: 1px solid rgba(160, 214, 245, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  color: #eaf4fb;
+}
+
+/* The editor is a long form (marks, contact, password). On a desktop there is
+   room to show most of it at once, so the dialog gets a generous height instead
+   of forcing a scroll through a short window. */
+.profileModal .modal-dialog {
+  max-width: 600px;
+  /* The dialog must never be taller than the screen. Without this it grew past
+     the viewport on short screens, the body scrolled internally, and the bottom
+     rows (the arrival-notice switch) ended up UNDER the modal backdrop: every
+     tap on them hit the backdrop and closed the panel instead of flipping the
+     switch. Bounded height + one scroll container fixes the tap targets. */
+  max-height: calc(100% - 16px);
+  margin: 8px auto;
+}
+
+.profileModal .modal-content {
+  max-height: calc(100vh - 16px);
+  overflow: hidden;
+}
+
+.profileModal .modal-body {
+  padding: 8px 22px 4px;
+  /* Flex + min-height:0 is what actually lets the body shrink and scroll inside
+     the bounded dialog. A percentage max-height alone does nothing here. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 214, 245, 0.35) transparent;
+}
+
+.profileModal .modal-body::-webkit-scrollbar { width: 8px; }
+.profileModal .modal-body::-webkit-scrollbar-track { background: transparent; }
+.profileModal .modal-body::-webkit-scrollbar-thumb {
+  background: rgba(160, 214, 245, 0.28);
+  border-radius: 999px;
+}
+
+.profileModal .modal-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 12px 18px;
+}
+
+.profileModal .profileModalClose {
+  background: rgba(160, 214, 245, 0.14);
+  border: 1px solid rgba(160, 214, 245, 0.3);
+  color: #cfe3f2;
+  border-radius: 10px;
+  padding: 8px 20px;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+}
+
+.profileModal .profileModalClose:hover {
+  background: rgba(160, 214, 245, 0.24);
+  color: #fff;
+}
+
+/* ============================== small screens ============================== */
+
+@media screen and (max-width: 560px) {
+  .ProfilePage { padding: 84px 14px 40px; }
+  .ProfilePage .logMark { width: 118px; height: 118px; }
+  .ProfilePage .logMark .avatarMark { font-size: 48px; }
+  .ProfilePage .logThread { height: 32px; margin-top: 20px; }
+  .ProfilePage .logTally { gap: 9px; }
+  .ProfilePage .tallyCard { padding: 22px 8px 14px; }
+  .ProfilePage .tallyNum { font-size: 32px; }
+  .ProfilePage .tallyHint { font-size: 10px; }
+  .ProfilePage .tallyStep { top: 7px; left: 9px; font-size: 9px; }
+  .ProfilePage .logMarkWhy { font-size: 11.5px; }
+  .ProfilePage .logChapter { padding: 15px 15px; }
+  .ProfilePage .chapterLine { font-size: 15px; }
+  .ProfilePage .logKeep blockquote { font-size: 16.5px; }
+  .ProfilePage .logKeep figcaption { font-size: 9.5px; gap: 3px 10px; }
+  .ProfilePage .logActions { flex-direction: column; }
+  .profileModal .modal-body { max-height: 72vh; padding: 4px 14px 2px; }
+}
+
+/* Respect a user who asked the system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ProfilePage .profileLog { animation: none; }
+  .ProfilePage .tallyCard,
+  .ProfilePage .markEdit,
+  .ProfilePage .logAction { transition: none; }
+}
+
+/* TASK 5E-5: a heading that gives the profile dialog its accessible name
+   (aria-labelledby -> #editProfileTitle) without adding a second visible title
+   above the editor's own sections. Standard clip-rect pattern: removed from
+   sight but still in the accessibility tree and still read by screen readers. */
+.visuallyHidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===========================================================================
+   INLINE EDIT PROFILE  (replaces the old Bootstrap pop-up)
+
+   The editor is a page section, so it gets the same treatment as the log:
+   one centred column, a hairline rule above it, and no dim overlay. Nothing
+   here sets a position, so it flows with the page — which is what stops it
+   reading like a dialog floating on top of the story.
+   ========================================================================= */
+
+.ProfilePage .profileEditSection {
+  position: relative;
+  z-index: 2;
+  width: min(640px, 100%);
+  margin: 34px auto 0;
+  padding: 0 0 24px;
+  animation: logIn 0.45s ease both;
+}
+
+.ProfilePage .profileEditSection::before {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-bottom: 26px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(160, 214, 245, 0.28) 22%,
+    rgba(160, 214, 245, 0.28) 78%,
+    transparent 100%);
+}
+
+.ProfilePage .profileEditTitle {
+  margin: 0 0 18px;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: #eef6fb;
+  letter-spacing: 0.01em;
+}
+
+.ProfilePage .profileEditSection .EditProfile { width: 100%; }
+
+.ProfilePage .profileEditFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(160, 214, 245, 0.14);
+}
+
+@media (max-width: 600px) {
+  .ProfilePage .profileEditSection { margin-top: 26px; }
+  .ProfilePage .profileEditTitle { font-size: 21px; }
+}

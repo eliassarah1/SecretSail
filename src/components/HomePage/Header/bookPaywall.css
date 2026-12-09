@@ -1,0 +1,355 @@
+/* The two-ticket paywall — dark water, parchment stubs, brass edge. */
+
+.payScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  /* A flat wash, deliberately not a backdrop blur: this sits over the live
+   * background video, and a full-screen blur re-composites every video frame —
+   * that is what made the sheet feel like it was dragging on a phone. */
+  background:
+    radial-gradient(80% 60% at 50% 40%, rgba(6, 32, 48, .55), rgba(3, 16, 26, .82));
+  animation: payIn .2s ease-out;
+}
+
+@keyframes payIn { from { opacity: 0; } to { opacity: 1; } }
+
+.paySheet {
+  position: relative;
+  width: min(680px, 96vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 26px 22px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(240, 215, 154, .38);
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(31, 127, 174, .35), transparent 60%),
+    linear-gradient(165deg, #06222f 0%, #0a3347 55%, #0c4258 100%);
+  box-shadow: 0 30px 70px rgba(2, 14, 22, .6);
+  text-align: center;
+  animation: payRise .26s cubic-bezier(.22, .85, .3, 1);
+}
+
+@keyframes payRise {
+  from { opacity: 0; transform: translateY(10px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+
+.payClose {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .12);
+  color: #eaf7ff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.payClose:hover { background: rgba(255, 255, 255, .22); }
+
+.payKicker {
+  margin: 2px 0 6px;
+  font-family: "PlexMono", monospace, sans-serif;
+  font-size: 10px;
+  letter-spacing: .22em;
+  color: rgba(240, 215, 154, .9);
+}
+
+.payTitle {
+  margin: 0 0 4px;
+  font-family: "Garamond", Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+  color: #f4fbfe;
+}
+
+.payNote {
+  margin: 0 0 18px;
+  font-family: "Poppins", sans-serif;
+  font-size: 12.5px;
+  color: rgba(219, 238, 249, .78);
+}
+
+.payTickets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.payTicket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 14px;
+  border-radius: 14px;
+  text-align: left;
+  color: #23301f;
+  background:
+    repeating-linear-gradient(180deg, rgba(120, 88, 40, .05) 0 18px, rgba(120, 88, 40, .08) 18px 19px),
+    linear-gradient(160deg, #f6ecd2 0%, #ece0c0 60%, #e2d3ad 100%);
+  box-shadow: 0 12px 26px rgba(2, 14, 22, .35), inset 0 0 0 1px rgba(255, 255, 255, .5);
+}
+
+/* the punched notch of a tear-off stub */
+.payTicket::before,
+.payTicket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #082736;
+}
+
+.payTicket::before { left: -6px; }
+.payTicket::after { right: -6px; }
+
+.payTicket.isKeeper {
+  background:
+    repeating-linear-gradient(180deg, rgba(46, 32, 10, .06) 0 18px, rgba(46, 32, 10, .1) 18px 19px),
+    linear-gradient(160deg, #1d4a5e 0%, #123c50 60%, #0d3042 100%);
+  color: #eaf7ff;
+  box-shadow: 0 12px 26px rgba(2, 14, 22, .45), inset 0 0 0 1px rgba(240, 215, 154, .55);
+}
+
+.payStub {
+  font-family: "PlexMono", monospace, sans-serif;
+  font-size: 9px;
+  letter-spacing: .24em;
+  color: rgba(70, 52, 20, .72);
+}
+
+.payTicket.isKeeper .payStub { color: rgba(240, 215, 154, .92); }
+
+.payTicketNo {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-family: "PlexMono", monospace, sans-serif;
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: rgba(70, 52, 20, .5);
+}
+
+.payTicket.isKeeper .payTicketNo { color: rgba(234, 247, 255, .55); }
+
+.payPrice {
+  margin: 12px 0 2px;
+  font-family: "Garamond", Georgia, serif;
+  font-size: 27px;
+  line-height: 1.05;
+}
+
+.payBlurb {
+  margin: 0 0 10px;
+  font-family: "Poppins", sans-serif;
+  font-size: 10.5px;
+  letter-spacing: .01em;
+  opacity: .78;
+}
+
+.payWhat {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: .85;
+}
+
+.payWhat li { position: relative; padding-left: 13px; }
+
+.payWhat li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .52em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .5;
+}
+
+.payGo {
+  margin-top: auto;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #f0d79a 0%, #d3ab5f 45%, #b0863a 100%);
+  color: #2c1f09;
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: filter .18s, transform .18s;
+}
+
+.payGo:hover:not(:disabled) { filter: brightness(1.06); }
+.payGo:active:not(:disabled) { transform: scale(.985); }
+.payGo:disabled { opacity: .7; cursor: default; }
+
+.payRing {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.7px solid rgba(44, 31, 9, .25);
+  border-top-color: #2c1f09;
+  animation: paySpin .8s linear infinite;
+}
+
+@keyframes paySpin { to { transform: rotate(360deg); } }
+
+.payError {
+  margin: 12px 0 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  color: #ffcdbb;
+}
+
+.payAlt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  justify-content: center;
+  margin: 16px 0 4px;
+}
+
+.payLink {
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  color: rgba(214, 238, 251, .82);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(214, 238, 251, .35);
+  cursor: pointer;
+}
+
+.payLink:hover { color: #fff; text-decoration-color: rgba(255, 255, 255, .7); }
+
+.payFine {
+  margin: 6px 0 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 10px;
+  letter-spacing: .02em;
+  color: rgba(196, 222, 236, .55);
+}
+
+/* Two doors, card or a wallet. Two small brass-framed plates rather than a
+ * settings row: the choice belongs to the ticket, not to the app's chrome. */
+.payWays {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 2px 0 14px;
+}
+
+.payWay {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(6, 30, 43, .55);
+  box-shadow: inset 0 0 0 1px rgba(214, 238, 251, .22);
+  color: rgba(214, 238, 251, .78);
+  font-family: "Poppins", sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, box-shadow .16s ease, color .16s ease;
+}
+
+.payWay:hover { background: rgba(8, 40, 56, .7); color: #eaf7ff; }
+
+.payWay.isOn {
+  background: linear-gradient(160deg, rgba(240, 215, 154, .22), rgba(240, 215, 154, .07));
+  box-shadow: inset 0 0 0 1.5px rgba(240, 215, 154, .85);
+  color: #fdf3d8;
+}
+
+.payWay:focus-visible { outline: 2px solid rgba(240, 215, 154, .9); outline-offset: 2px; }
+
+.payWayName {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+.payWaySub {
+  font-family: "PlexMono", monospace, sans-serif;
+  font-size: 9px;
+  letter-spacing: .08em;
+  opacity: .78;
+}
+
+@media screen and (max-width: 560px) {
+  .paySheet { padding: 22px 14px 14px; }
+  .payTitle { font-size: 25px; }
+  .payTickets { grid-template-columns: 1fr; gap: 12px; }
+  .payTicket { padding: 14px 14px 12px; }
+  .payWhat { margin-bottom: 12px; }
+  .payTicket::before, .payTicket::after { display: none; }
+}
+
+/* Shown only while the Stripe key is missing: the doors are drawn, not open. */
+.payClosed {
+  margin: -6px auto 16px;
+  max-width: 430px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .07);
+  box-shadow: inset 0 0 0 1px rgba(240, 215, 154, .28);
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(240, 231, 205, .9);
+}
+
+/* The rehearsal notice. Shown only while the server has no card key: the desk
+ * is open, the flow is real, the money is not. Brass, not red — it is an
+ * invitation to try it, not an error. */
+.paySandbox {
+  margin: -8px auto 15px;
+  max-width: 430px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(232, 201, 106, .18), rgba(232, 201, 106, .1));
+  box-shadow: inset 0 0 0 1px rgba(240, 215, 154, .45);
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(253, 245, 222, .95);
+  text-align: left;
+}
+
+.paySandbox b {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #f0d79a;
+  margin-bottom: 2px;
+}

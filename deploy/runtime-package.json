@@ -1,0 +1,8 @@
+{
+  "name": "secretsail-runtime",
+  "private": true,
+  "description": "Only what server/server.js requires at runtime. The React toolchain stays on the build machine.",
+  "dependencies": {
+    "sharp": "0.35.5"
+  }
+}

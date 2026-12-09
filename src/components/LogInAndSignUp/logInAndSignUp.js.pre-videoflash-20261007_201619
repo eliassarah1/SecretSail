@@ -1,0 +1,437 @@
+import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { Navigate, NavLink, useNavigate } from 'react-router-dom';
+import { useBetween } from "use-between";
+import SendMessage from "../sendMessageText/sendMessage";
+import './logInAndSignUp.css';
+import { ControlBar, Player } from 'video-react';
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
+import Video from '../../photo/Inbox.mp4'
+import SignUpWithGoogle from "../signUpWithGoogle/signUpWithGoogle";
+import api, { saveSession, isLoggedIn, clearSession, detectLocation } from "../../api";
+
+
+
+const LogInAndSignup = (props) => {
+
+
+    const state = useSelector((state) => state.data);
+    const { setUserInfo, sethidHomeIntro } = useBetween(state.useShareState);
+
+    const [login, setlogin] = useState(true);
+    const [Conflogin, setConflogin] = useState(true);
+
+    const [LoginInputText, setLoginInputText] = useState({
+        UserName: "",
+        Password: "",
+
+    });
+
+    const [SignUpInputText, setSignUpInputText] = useState({
+        UserName: "",
+        Email: "",
+        Password: "",
+        ConfirmPassword: ""
+    });
+
+    const [Error, setError] = useState({
+        error: "*Please enter all fields correctly", anyError: false,
+
+    });
+
+
+    // Location captured at signup. City is what the delivery logic wants, so it
+    // is held here and handed to register()/the Google flow; the country rides
+    // along only so the inbox can fall back to it.
+    const [place, setPlace] = useState({ city: "", country: "" });
+
+    useEffect(() => {
+        //   ------------<get the country + city>-------------------
+        const getCountryData = async () => {
+            try {
+                const found = await detectLocation();
+                if (!found || (!found.city && !found.country)) return;
+                setPlace({ city: found.city || "", country: found.country || "" });
+
+                setUserInfo((lastValue) => ({
+                    ...lastValue,
+                    country: found.country || lastValue.country,
+                    city: found.city || lastValue.city,
+                }));
+                // keep the server copy in step so received bottles say where
+                // they came from
+                if (isLoggedIn()) {
+                    api.updateMe({ country: found.country, city: found.city }).catch(() => { });
+                }
+            } catch (error) {
+                console.log(error);
+            }
+        }
+        getCountryData()
+        sethidHomeIntro(false)
+
+        //    ------------</get the country + city>-------------------
+
+    }, [Conflogin, LoginInputText.Password])
+ 
+    const [googleBtn, setGoogleBtn] = useState(false);
+
+
+    const handleSignWithGoogle = () => {
+
+        setGoogleBtn(false);
+
+    }
+
+
+    const [PasswordEye, setPasswordEye] = useState(true);
+    const [password, setPassword] = useState("password");
+
+    const Eye = () => {
+        if (password == "password") {
+            setPassword("text");
+            setPasswordEye(false);
+
+        }
+        else {
+            setPassword("password");
+            setPasswordEye(true);
+
+        }
+    }
+
+
+    const [ConfirmPasswordEye, setConfirmPasswordEye] = useState(true);
+    const [ConfirmPassword, setConfirmPassword] = useState("password");
+
+    const Eye1 = () => {
+        if (ConfirmPassword == "password") {
+            setConfirmPassword("text");
+            setConfirmPasswordEye(false);
+
+        }
+        else {
+            setConfirmPassword("password");
+            setConfirmPasswordEye(true);
+
+        }
+    }
+
+
+    const goToSignUp = () => {
+        errorHandel("anyError", false)
+        setPassword("password");
+        setPasswordEye(true);
+        setLoginInputText((lastValue) => {
+            return {
+                ...lastValue,
+                UserName: "",
+                Password: ""
+
+            }
+        });
+        setlogin(false);
+
+    }
+
+    const goToLogIn = () => {
+        errorHandel("anyError", false);
+        setPassword("password");
+        setPasswordEye(true);
+        setSignUpInputText((lastValue) => {
+            return {
+                ...lastValue,
+                UserName: "",
+                Email: "",
+                Password: "",
+                ConfirmPassword: ""
+            }
+        });
+        setlogin(true)
+
+    }
+
+    const inputLogInEvent = (event) => {
+
+        const name = event.target.name;
+        const value = event.target.value;
+        errorHandel("anyError", false)
+
+        setLoginInputText((lastValue) => {
+            return {
+                ...lastValue,
+                [name]: value
+            }
+        });
+
+    }
+    const inputSignUpEvent = (event) => {
+
+        const name = event.target.name;
+        const value = event.target.value;
+        errorHandel("anyError", false)
+
+        setSignUpInputText((lastValue) => {
+            return {
+                ...lastValue,
+                [name]: value
+            }
+        });
+
+    }
+    const errorHandel = (name, value) => {
+
+        setError((lastValue) => {
+            return {
+                ...lastValue,
+                [name]: value
+            }
+        })
+    }
+    const navigate = useNavigate();
+
+    const confirmLogIn = (e) => {
+
+        e.preventDefault();
+
+        if (LoginInputText.UserName == "" || LoginInputText.Password == "") {
+            setError((lastValue) => {
+                return { ...lastValue, error: "*Please enter all fields correctly", anyError: true }
+            })
+            return;
+        }
+
+        api.login(LoginInputText.UserName, LoginInputText.Password)
+            .then((session) => {
+                const user = saveSession(session);
+                setUserInfo((lastValue) => {
+                    return {
+                        ...lastValue,
+                        userName: user.userName,
+                        email: user.email,
+                        src: user.photo || lastValue.src,
+                        password: LoginInputText.Password
+                    }
+                })
+                errorHandel("anyError", false)
+                setConflogin(!Conflogin);
+                navigate('/Home', { replace: false });
+            })
+            .catch((err) => {
+                setError((lastValue) => {
+                    return { ...lastValue, error: "*" + err.message, anyError: true }
+                })
+            })
+
+
+    }
+    const confirmSignUp = (e) => {
+        e.preventDefault();
+        if (SignUpInputText.UserName == "" || SignUpInputText.Password == ""
+            || SignUpInputText.Password != SignUpInputText.ConfirmPassword || SignUpInputText.Email == ""
+            || !SignUpInputText.Email.includes('@')) {
+            setError((lastValue) => {
+                return { ...lastValue, error: "*Please enter all fields correctly", anyError: true }
+            })
+            return;
+        }
+        api.register(SignUpInputText.UserName, SignUpInputText.Email, SignUpInputText.Password, place)
+            .then((session) => {
+                saveSession(session);
+                goToLogIn()
+            })
+            .catch((err) => {
+                setError((lastValue) => {
+                    return { ...lastValue, error: "*" + err.message, anyError: true }
+                })
+            })
+
+    }
+    //   ------------<auto login on return>-------------------
+    // A returning visitor still has a session in localStorage. Verify it with
+    // the server and go straight to /Home; if the token is stale, clear it and
+    // leave the visitor on the form. Without this the login form showed every
+    // time even though the user was already signed in.
+    useEffect(() => {
+        if (!isLoggedIn()) return;
+        let alive = true;
+        api.me()
+            .then((user) => {
+                if (!alive) return;
+                setUserInfo((lastValue) => ({
+                    ...lastValue,
+                    email: user.email || lastValue.email,
+                    src: user.photo || lastValue.src,
+                    userName: user.userName || lastValue.userName,
+                }));
+                navigate('/Home', { replace: true });
+            })
+            .catch(() => {
+                // stale/broken token — drop it so the user can log in cleanly
+                clearSession();
+            });
+        return () => { alive = false; };
+    }, []);
+    //   ------------</auto login on return>-------------------
+
+    return (
+
+        <div className="FisrtPage">
+
+
+            <Player autoPlay loop muted playsInline aspectRatio="100:1" src={Video} className="Video">
+                <ControlBar autoHide={false} />
+            </Player>
+
+            <div className="Form" style={{ zIndex: 1 }}>
+
+
+                <div className="LogInform">
+
+                    {/* -----------------------------------<LOGIN>------------------------------------------- */}
+                    {login &&
+                        <div className="LogIn" >
+                            <div className="header">
+                                <h1>Log In</h1>
+                                <p>Please enter your registered information</p>
+                            </div>
+
+                            <form>
+                                {Error.anyError == true &&
+                                    <div className="error">{Error.error}</div>
+                                }
+
+                                <div className="input">
+                                    <i className="fa fa-user" aria-hidden="true"></i>
+                                    <input type="text"
+                                        placeholder="Username"
+                                        name="UserName"
+                                        value={LoginInputText.UserName}
+                                        onChange={inputLogInEvent} />
+
+
+                                </div>
+
+                                <div className="input">
+                                    <i className="fa fa-lock"
+                                        aria-hidden="true"></i>
+                                    <input type={password}
+                                        placeholder="Password"
+                                        name="Password"
+                                        value={LoginInputText.Password}
+                                        onChange={inputLogInEvent} />
+                                    <i onClick={Eye} className={`fa ${PasswordEye ? "fa-eye-slash" : "fa-eye"}`} ></i>
+
+                                </div>
+                                <input className="signup-btn" type="submit" value="LOG IN" onClick={confirmLogIn} />
+
+                            </form>
+
+                            <p>Don't have an account? <a onClick={() => goToSignUp()} style={{ color: ' #0074b3' }}>Sign up</a></p>
+                            <div className="or">OR</div>
+
+                            <div className="signup-btn google">
+                                <img src="https://cdn1.iconfinder.com/data/icons/google-s-logo/150/Google_Icons-09-512.png"></img>
+                                <div onClick={() => setGoogleBtn(true)}>Log in with Google</div>
+                            </div>
+                            <Modal show={googleBtn} onHide={handleSignWithGoogle} size='lg' className="modle"  >
+
+                                <Modal.Body ><SignUpWithGoogle place={place} /> </Modal.Body>
+                                <Modal.Footer dir="auto" >
+
+                                    <Button className="btn btn-calendar-modal-cancel" style={{ background: "#888", border: "none" }}
+                                        onClick={handleSignWithGoogle}>
+                                        Close
+                                    </Button>
+
+                                </Modal.Footer>
+
+                            </Modal>
+
+
+                        </div>
+
+                    }
+
+                    {/* ---------------------------</LOGIN>---------------------------- */}
+
+
+                    {/* -----------------------------<SIGNUP>--------------------------- */}
+                    {!login &&
+                        <div className="SignUp">
+                            <div className="header">
+                                <h1>Creat a New Account</h1>
+
+                            </div>
+                            {Error.anyError == true &&
+                                <div className="error">{Error.error}</div>
+                            }
+
+                            <form>
+                                <div className="input">
+                                    <i className="fa fa-user" aria-hidden="true"></i>
+                                    <input type="text"
+                                        placeholder="Username"
+                                        name="UserName"
+                                        value={SignUpInputText.UserName}
+                                        onChange={inputSignUpEvent}
+                                    />
+
+                                </div>
+                                <div className="input">
+                                    <i className="fa fa-envelope" aria-hidden="true"></i>
+                                    <input type="email"
+                                        placeholder="Email"
+                                        name="Email"
+                                        value={SignUpInputText.Email}
+                                        onChange={inputSignUpEvent} />
+
+                                </div>
+                                <div className="input">
+                                    <i className="fa fa-lock" aria-hidden="true"></i>
+                                    <input type={password}
+                                        placeholder="Password"
+                                        name="Password"
+                                        value={SignUpInputText.Password}
+                                        onChange={inputSignUpEvent} />
+                                    <i onClick={Eye} className={`fa ${PasswordEye ? "fa-eye-slash" : "fa-eye"}`} ></i>
+
+                                </div>
+                                <div className="input">
+                                    <i className="fa fa-lock" aria-hidden="true"></i>
+                                    <input type={ConfirmPassword}
+                                        placeholder="Confirm Password"
+                                        name="ConfirmPassword"
+                                        value={SignUpInputText.ConfirmPassword}
+                                        onChange={inputSignUpEvent} />
+                                    <i onClick={Eye1} className={`fa ${ConfirmPasswordEye ? "fa-eye-slash" : "fa-eye"}`} ></i>
+
+                                </div>
+                                <input className="signup-btn" type="submit" value="SIGN UP" onClick={confirmSignUp} />
+
+
+                            </form>
+
+                            <p>Already have an account ? <a onClick={() => goToLogIn()} style={{ color: ' #0074b3' }}>Log in</a></p>
+                        </div>
+                    }
+
+                    {/* -----------------------</signup>------------------------------ */}
+
+
+                </div>
+
+            </div>
+            <div className="SendMessage" style={{ zIndex: 1 }}>
+                <SendMessage />
+            </div>
+
+
+        </div>
+
+
+    );
+}
+
+export default LogInAndSignup;

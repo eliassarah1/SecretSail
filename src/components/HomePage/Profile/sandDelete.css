@@ -1,0 +1,117 @@
+/* "The tide takes it" — see SandDelete.js.
+   The hold must survive a phone, so the OS gestures are suppressed on the
+   strip itself: no text selection, no iOS callout, no scroll hijack. */
+
+.sandDelWrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.sandDel {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  background: linear-gradient(180deg, #c9b48c 0%, #a68f68 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 6px rgba(90, 60, 25, 0.18);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sandDel:focus-visible {
+  outline: 3px solid #e3c795;
+  outline-offset: 3px;
+}
+
+.sandDel:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.sandDelWords {
+  position: relative;
+  z-index: 2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 2.6px;
+  color: #7d6a48;
+  transition: opacity 0.2s ease;
+}
+
+.sandDel.is-holding .sandDelWords {
+  opacity: 0.35;
+}
+
+/* the water that climbs the strip while the finger is down */
+.sandDelWater {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #2ea3cf 0%, #0a435e 100%);
+}
+
+.sandDelWater::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5px;
+  height: 10px;
+  background: radial-gradient(60% 100% at 50% 0, rgba(255, 255, 255, 0.5), transparent 70%);
+}
+
+/* progress is a thin line, so the hold never feels like guesswork */
+.sandDelBar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: #e3c795;
+}
+
+.sandDelHint {
+  margin: 8px 0 0;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #9a6f63;
+  text-align: left;
+}
+
+/* Phones: full width so the hold is easy to land with a thumb. */
+@media (max-width: 520px) {
+  .sandDelWrap {
+    display: flex;
+    width: 100%;
+  }
+
+  .sandDel {
+    width: 100%;
+    height: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sandDelWords {
+    transition: none;
+  }
+}

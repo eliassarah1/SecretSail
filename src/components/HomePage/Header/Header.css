@@ -1,0 +1,1174 @@
+/* The SecretSail nav bar — a rope drop carrying the story's three stages. */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'MedievalSharp', cursive;
+  outline-color: #a5b4fc;
+}
+
+html, body {
+  width: 100vw;
+  background: linear-gradient(45deg, #D1E5F0, #F6F6F6, #D1E5F0, #F6F6F6, #D1E5F0) !important;
+}
+
+p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+.Video {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: -50px;
+  width: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* The clip is scenery, not a stage: fill the band edge to edge, and give the
+   video its own compositor layer so a scrolling page does not force it to be
+   re-rastered on every frame. Re-rendering the whole page around a playing
+   video is what made the sea stutter on phones. */
+.Video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.Video .video-react {
+  width: 100%;
+}
+
+/* ------------------------------------------------------------- the bar */
+.seaBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 68px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 22px;
+  /* transparent so the sea shows through; the logo + buttons carry the bar */
+  background: transparent;
+  box-shadow: none;
+}
+
+.seaBar a { text-decoration: none; }
+
+/* ------------------------------------------------------------- brand */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: 30px;
+  flex-shrink: 0;
+}
+
+.brandLogo {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #eaf6ff, #7fc4e8 60%, #2f86b8);
+}
+
+.brandLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.brandText b {
+  display: block;
+  font-family: "Poppins", sans-serif;
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  color: #fff;
+}
+
+.brandText i {
+  display: block;
+  font-style: normal;
+  font-family: "Poppins", sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.72);
+  margin-top: -2px;
+}
+
+.barSpacer { flex: 1; }
+
+/* --------------------------------------------------------- sound + account */
+/* The music pill in the signed-in bar. It is the SAME component the public
+   landing page uses (three animated bars + "Music on/off"), so the two pages
+   can no longer drift into two different controls for one feature. Only its
+   spacing belongs to this bar. */
+.headerMusic {
+  margin-right: 12px;
+  flex: 0 0 auto;
+}
+
+.account { position: relative; }
+
+.avatarBtn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, #eaf6ff, #8fb9d1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatarBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The user's MARK in the account button — the avatar they picked on the
+   Profile page. Sized to sit inside the 44px ring without clipping tall
+   glyphs like the lighthouse, and tinted to the same deep sea as the ring. */
+.avatarGlyphMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 22px;
+  line-height: 1;
+  background: #0d2c40;
+  border-radius: 50%;
+}
+
+/* Logged-out view (the public sea page renders the bar too): no avatar image,
+   so show a simple user glyph on the button's own gradient. */
+.avatarFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #2a4a5e;
+  font-size: 20px;
+}
+
+.menuScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ---- the account dropdown ------------------------------------------------
+   It is the SAME object as the rope menu, shrunk: a short cord drops from the
+   avatar, and the items hang off it as cards in the same sea-blue, the same
+   type, the same shadow. Previously this was a plain white Bootstrap-ish panel
+   with blue text — a second, unrelated design language living in the same
+   corner as the rig. Two menus that do the same job should look like the same
+   thing. */
+
+.accountMenu {
+  position: absolute;
+  top: 46px;
+  /* Centre the whole panel on the avatar. The cord hangs from the avatar's
+     centre, so the cards must be centred on that same line; anchoring the
+     panel to the avatar's RIGHT edge (the old `right: -6px`) pushed the cards
+     ~90px left of the cord. (44px avatar - 232px panel) / 2 = -94px puts the
+     panel's midpoint exactly on the avatar's midpoint. */
+  right: calc((44px - 232px) / 2);
+  z-index: 2;
+  width: 232px;
+  padding: 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* the panel itself is invisible — only the cord and the cards show, exactly
+     like the rope menu, so there is no box separating it from the page */
+  background: none;
+  border: none;
+  box-shadow: none;
+  animation: amDrop .32s cubic-bezier(.22, .85, .3, 1);
+}
+
+/* the cord that drops from the avatar down to the first card */
+.accountMenu .amCord {
+  position: absolute;
+  top: 0;
+  /* The panel is centred on the avatar (see .accountMenu), so the cord simply
+     hangs on the panel's own centre line. No 26px offset: the cards' centre,
+     the knots and the avatar centre are now all the same x. */
+  left: 50%;
+  transform: translateX(-50%);
+  /* border-box, or 4px width + the inherited 2px side padding renders 8px */
+  box-sizing: border-box;
+  width: 4px;
+  height: 24px;
+  background:
+    repeating-linear-gradient(38deg, rgba(90, 66, 34, .85) 0 2px, rgba(196, 160, 106, .9) 2px 4px),
+    linear-gradient(90deg, #8a6a3f, #e6cfa6 42%, #c2a06a 58%, #6f5330);
+  background-blend-mode: overlay;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16);
+}
+
+@keyframes amDrop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* one hanging card — same material as .plink in the rope menu */
+.accountMenu .amItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  /* border-box, not the default content-box: width:100% plus 24px of side
+     padding made every card 24px wider than the panel, so the cards hung off
+     the right edge and their centre line no longer matched the cord. */
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  color: #eaf7ff;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .04) 0 22px, rgba(0, 0, 0, .05) 22px 23px),
+    linear-gradient(160deg, #0f4f73 0%, #1a6b96 55%, #2f9ed8 100%);
+  box-shadow: 0 14px 26px rgba(13, 59, 92, .34), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  transition: background .2s, box-shadow .2s, transform .2s;
+}
+
+/* the knot where the card ties to the cord. It sits on the card's CENTRE so it
+   stays on the cord's vertical line — a knot under the icon read as a second,
+   floating rope next to the real one. */
+.accountMenu .amItem::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 11px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e6cfa6, #b8925f 45%, #6f5330);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+
+.accountMenu .amItem:hover,
+.accountMenu .amItem:focus-visible {
+  background: linear-gradient(160deg, #17638f, #2f9ed8);
+  transform: translateX(-3px);
+  outline: none;
+}
+
+.accountMenu .amText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.accountMenu .amSub {
+  display: block;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, .62);
+  margin-top: 2px;
+}
+
+/* the little marks — a glass bottle for Profile, a wake for Log out, a buoy in */
+.accountMenu .amIco {
+  position: relative;
+  display: inline-block;
+  width: 11px;
+  height: 20px;
+  border-radius: 3px 3px 5px 5px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #2f4d39, #7bb394 55%, #2b4633);
+  opacity: .72;
+}
+
+.accountMenu .amIco::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 7px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #c99a68 0 42%, #4f7d63 42% 100%);
+}
+
+.accountMenu .amIco::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 3px;
+  border-radius: 1px;
+  background: #b9895a;
+}
+
+/* Log out: the same bottle, tipped over and drained */
+.accountMenu .amIcoOut {
+  background: linear-gradient(90deg, #4d3a2f, #a8825f 55%, #463427);
+  opacity: .6;
+}
+.accountMenu .amIcoOut::before { background: linear-gradient(180deg, #8f6c45 0 42%, #6d5741 42% 100%); }
+.accountMenu .amIcoOut::after { background: #8a6a4a; }
+
+/* Sign in: a buoy ringing a light */
+.accountMenu .amIcoIn {
+  width: 13px;
+  height: 18px;
+  border-radius: 50% 50% 5px 5px;
+  background: linear-gradient(90deg, #7a3b2c, #d4694a 55%, #6f3527);
+  opacity: .85;
+}
+.accountMenu .amIcoIn::before {
+  background: linear-gradient(180deg, #ffe6a8, #d9a94f);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  top: -1px;
+}
+.accountMenu .amIcoIn::after { display: none; }
+
+/* ==================== the cleat button in the bar ==================== */
+.cleatBtn {
+  margin-left: 8px;
+  width: 74px;
+  height: 52px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  position: relative;
+}
+
+/* the cleat: a small dark T the rope is tied to */
+.cleatBtn .cleat {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 8px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #c9b48a, #8a7548);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .3);
+  transition: .25s;
+}
+
+.cleatBtn .cleat::before,
+.cleatBtn .cleat::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 5px;
+  height: 16px;
+  border-radius: 2px;
+  background: #a08a5c;
+}
+
+.cleatBtn .cleat::before { left: -1px; }
+.cleatBtn .cleat::after { right: -1px; }
+
+.cleatBtn .stub {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 12px;
+  background: repeating-linear-gradient(180deg, #e6cfa6 0 5px, #b8925f 5px 9px);
+  transition: height .3s, opacity .3s;
+}
+
+.cleatBtn .lbl {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: .08em;
+  color: rgba(255, 255, 255, .72);
+  text-transform: uppercase;
+}
+
+.cleatBtn.open .stub { height: 0; opacity: 0; }
+.cleatBtn.open .cleat { transform: translateX(-50%) rotate(-14deg); }
+.cleatBtn:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* a winch-turn micro-animation on the cleat when clicked */
+.cleatBtn .spark {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%);
+  transform: translateX(-50%) scale(0);
+}
+
+/* ==================== THE ROPE DROP ====================
+   Rope, bottle and chain all hang on ONE shared vertical line so they line
+   up: each is centred on it with left:calc(100% - 92px) + translateX(-50%).
+   Closed, the line is hauled away and nothing shows. */
+.dropStage {
+  position: fixed;
+  /* anchored to the very top of the screen so the rope's start hangs from the
+     top edge (was 68px, which left the rope floating below the bar once the bar
+     became transparent) */
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* above the seaBar (5) so the rope drops IN FRONT of the bar, and above
+     page content (the thread/msg forum sits around 1–10) so it is never
+     buried. The .Header wrapper carries the real stacking context (z:40). */
+  z-index: 30;
+  pointer-events: none;
+  /* scale the whole rig down so it reads as a nav flourish, not a takeover */
+  --u: 0.62;
+  /* distance of the shared centre line from the right edge. Mobile overrides
+     this so the chain clears the screen edge instead of hanging off it. */
+  --anchor: 92px;
+}
+
+.dropStage .scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(6, 32, 50, .20);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s;
+}
+
+.dropStage.open .scrim { opacity: 1; pointer-events: auto; }
+
+/* ---------------- the rig: one assembled piece ----------------
+   Everything below hangs on its FINAL geometry at all times — the rope is at
+   full length, the bottle at its resting top, the cords at full length. None of
+   them grow or slide individually, so they can never read as broken/apart. The
+   ONLY thing that moves is .dropRig, which is lifted entirely above the bar
+   (hidden) when closed and lowered as one rigid unit when open. Drop = lower,
+   close = raise. That is what makes it move "as one element". */
+.dropRig {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0; /* the rig overflows downward from the bar line */
+  /* hidden: lifted fully up behind the bar, and transparent */
+  transform: translateY(calc(-100% - 90px));
+  opacity: 0;
+  /* OPEN: lower into place, one motion. A slight ease with a soft landing. */
+  transition: transform .55s cubic-bezier(.22, .85, .3, 1), opacity .28s ease-out;
+  will-change: transform, opacity;
+}
+
+.dropStage.open .dropRig {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* One pendulum drives the whole rig: rope, bottle and chain swing with the SAME
+   period, phase and angle, each pivoting about its own top, so the rotations
+   concatenate and the rig reads as one rigid rod. Change PEND and all follow. */
+:root { --pend: 3.6s; --pend-delay: .75s; }
+
+/* the swing runs while the rig is down (open) AND during the haul-up
+   (.settling), so it never stops abruptly while still on screen — the rig
+   lifts away still gently swinging. It simply isn't applied when fully closed. */
+.dropStage.open .rope,
+.dropStage.settling .rope { animation: ropetension var(--pend) ease-in-out infinite; animation-delay: var(--pend-delay); }
+
+/* the rope: a twisted three-strand cord. The chevron repeat is what sells
+   the twist — set at 38deg so the strands spiral instead of stacking.
+   Fixed length always — the rig's fall is what reveals it. */
+.rope {
+  position: absolute;
+  top: 0;
+  left: calc(100% - var(--anchor));
+  /* resting rotation matches the swing's 0% keyframe so there is no pop when
+     the pendulum starts */
+  transform: translateX(-50%) rotate(-2.2deg);
+  width: 5px;
+  /* the rope now runs unbroken from the bar all the way down to the first
+     menu link (the old hanging bottle is gone) — its length matches where the
+     chain starts, so the two read as one continuous line. It runs 2px PAST the
+     chain start so the two overlap and no seam can show. */
+  height: calc(217px * var(--u));
+  background:
+    repeating-linear-gradient(38deg, rgba(90, 66, 34, .85) 0 3px, rgba(196, 160, 106, .9) 3px 6px),
+    linear-gradient(90deg, #8a6a3f, #e6cfa6 42%, #c2a06a 58%, #6f5330);
+  background-blend-mode: overlay;
+  /* rounded at the TOP only (it emerges from the bar), squared at the BOTTOM so
+     it meets the first menu cord flush — two rounded caps butting together left
+     a pinched notch on each side, the "small cut" at the joint. */
+  border-radius: 5px 5px 0 0;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16), inset -1px 0 2px rgba(0, 0, 0, .35), inset 1px 0 1px rgba(255, 255, 255, .35);
+  transition: opacity .2s;
+  transform-origin: top center;
+  opacity: 1;
+}
+
+.rope::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 7px);
+}
+
+/* the rope end no longer needs a tie-off knot: the rope now runs straight into
+   the first menu cord, so a knot here would sit mid-rope and read as a break. */
+.rope::before { content: none; }
+
+@keyframes ropetension {
+  0%, 100% { transform: translateX(-50%) rotate(-2.2deg); }
+  50% { transform: translateX(-50%) rotate(1.8deg); }
+}
+
+/* the bottle: hangs from the rope, tied around its neck/cork. It sits at its
+   FINAL position at all times — the rig wrapper does the dropping, so the
+   bottle never slides on its own (an earlier version animated `top`, which is
+   what made it read as broken/separate from the rope at the start). */
+.fallBottle {
+  position: absolute;
+  top: calc(118px * var(--u));
+  left: calc(100% - var(--anchor) + 5px);
+  transform: translateX(-50%) scale(var(--u)) rotate(-2.2deg);
+  transform-origin: 50% 0;
+}
+
+.dropStage.open .fallBottle,
+.dropStage.settling .fallBottle {
+  animation: swing var(--pend) ease-in-out infinite;
+  animation-delay: var(--pend-delay);
+}
+
+.hang { position: relative; width: 52px; height: 88px; }
+.hang span { display: block; }
+
+/* the rope's end wraps the bottle neck in a lashing loop */
+.hang .lashing {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 8px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #c2a06a 0 3px, #7a5c32 3px 5px);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25);
+  z-index: 2;
+}
+
+.hang .gneck {
+  width: 18px;
+  height: 24px;
+  margin: 0 auto;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #c99a68 0 46%, #4f7d63 46% 100%);
+  box-shadow: inset -2px 0 2px rgba(0, 0, 0, .25);
+}
+
+.hang .gcork {
+  width: 22px;
+  height: 8px;
+  margin: 0 auto 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #d3a86f, #a97c4c);
+}
+
+.hang .gbottle {
+  width: 52px;
+  height: 62px;
+  margin: 0 auto;
+  border-radius: 8px 8px 22px 22px;
+  position: relative;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(90deg, rgba(120, 200, 170, .55) 0 16%, #8fd3b0 42%, #2f5f48 82%, #17301f 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .32), inset 0 -8px 14px rgba(0, 0, 0, .3), 0 12px 22px rgba(0, 0, 0, .3);
+}
+
+.hang .gbottle::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 10px;
+  width: 7px;
+  height: 32px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .05));
+  filter: blur(.3px);
+}
+
+.hang .note {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%) rotate(-9deg);
+  width: 17px;
+  height: 26px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f7eccb, #d9c188);
+  box-shadow: inset 0 0 0 .7px rgba(120, 90, 40, .4), 0 1px 3px rgba(0, 0, 0, .35);
+}
+
+.hang .note::after {
+  content: '';
+  position: absolute;
+  inset: 6px 4px auto 4px;
+  height: 1.5px;
+  background: rgba(150, 118, 60, .55);
+  box-shadow: 0 4px 0 rgba(150, 118, 60, .45), 0 10px 0 rgba(150, 118, 60, .35);
+}
+
+@keyframes swing {
+  0% { transform: translateX(-50%) scale(var(--u)) rotate(-2.2deg); }
+  50% { transform: translateX(-50%) scale(var(--u)) rotate(1.8deg); }
+  100% { transform: translateX(-50%) scale(var(--u)) rotate(-2.2deg); }
+}
+
+
+@keyframes knotsway {
+  0%, 100% { transform: translateX(-50%) translateX(-2px); }
+  50% { transform: translateX(-50%) translateX(2px); }
+}
+
+/* No settle animations: the rig now lifts and lands as one rigid unit, and the
+   swing keeps running under the rig's own motion until it is fully hidden above
+   the bar. When the animation is finally dropped the rig is already out of
+   sight, so no one ever sees a snap. */
+
+/* ==================== the options, a chain hanging from the rope ====================
+   The rope drops from the cleat. Its end bottle holds the top link, and each
+   link ties to the one above it — one continuous chain that swings as a whole. */
+/* the chain sits at its final position at all times, fully opaque, cords at full
+   length. It does not slide, fade or unroll on its own — the rig wrapper carries
+   it down and back up as part of the one assembled element. */
+.hangRack {
+  position: absolute;
+  top: calc(215px * var(--u));
+  left: calc(100% - var(--anchor));
+  transform: translateX(-50%) rotate(-2.2deg);
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  /* The cards sit at their FINAL on-screen positions even while the rig is
+     lifted away (only .dropRig moves), so they must NOT catch taps when the
+     menu is closed — otherwise a tap on empty space where a card would be
+     navigates. Enable clicks only while the rig is actually down. */
+  pointer-events: none;
+  /* Pivot at the rope's TOP, not here. The rope swings about the bar line
+     (y=0); the chain is 215u further down, so it must rotate about a point
+     215u above its own top to describe the SAME arc. That keeps the rope's
+     lower end and the first cord locked together — one rigid rope, no jog. */
+  transform-origin: 50% calc(-215px * var(--u));
+}
+
+.dropStage.open .hangRack { pointer-events: auto; }
+
+.dropStage.open .hangRack,
+.dropStage.settling .hangRack {
+  animation: chainSwing var(--pend) ease-in-out infinite;
+  animation-delay: var(--pend-delay);
+}
+
+/* same angle and phase as the rope and bottle, pivoting about the chain's top
+   (where it ties onto the bottle) — so the whole rig swings as one rod */
+@keyframes chainSwing {
+  0% { transform: translateX(-50%) rotate(-2.2deg); }
+  50% { transform: translateX(-50%) rotate(1.8deg); }
+  100% { transform: translateX(-50%) rotate(-2.2deg); }
+}
+
+/* one hanging link: a cord up to the thing above, then the card */
+.hangItem {
+  position: relative;
+  width: 240px;
+  padding-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+/* the cord runs the FULL height of each link and sits BEHIND the card, so the
+   rope reads as one unbroken line passing through/behind every card instead of
+   stopping at each card's top edge and resuming in the gaps. */
+.hangItem::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  background:
+    repeating-linear-gradient(38deg, rgba(90, 66, 34, .85) 0 2px, rgba(196, 160, 106, .9) 2px 4px),
+    linear-gradient(90deg, #8a6a3f, #e6cfa6 42%, #c2a06a 58%, #6f5330);
+  background-blend-mode: overlay;
+  /* squared TOP so the first cord meets the rope flush (no pinched notch);
+     rounded bottom is fine — it hides behind the next card. */
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16), inset -1px 0 2px rgba(0, 0, 0, .3);
+  z-index: 0;
+}
+
+/* the card, swinging on its cord */
+.plink {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 240px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #eaf7ff;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .04) 0 22px, rgba(0, 0, 0, .05) 22px 23px),
+    linear-gradient(160deg, #0f4f73 0%, #1a6b96 55%, #2f9ed8 100%);
+  box-shadow: 0 14px 26px rgba(13, 59, 92, .34), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  transform-origin: 50% -22px;
+  transition: background .2s, box-shadow .2s, transform .2s;
+}
+
+/* the knot where each cord ties to the card */
+.plink::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #c2a06a, #7a5c32);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25);
+}
+
+.plink:hover { background: linear-gradient(160deg, #17638f, #2f9ed8); transform: translateX(3px); }
+.plink.active { box-shadow: 0 14px 26px rgba(13, 59, 92, .34), inset 0 0 0 2px rgba(143, 227, 255, .6); }
+
+.plink .sub {
+  display: block;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, .62);
+  margin-top: 1px;
+}
+
+.bottleIco {
+  position: relative;
+  display: inline-block;
+  width: 11px;
+  height: 20px;
+  border-radius: 3px 3px 5px 5px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #2f4d39, #7bb394 55%, #2b4633);
+  opacity: .72;
+}
+
+.bottleIco::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 7px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #c99a68 0 42%, #4f7d63 42% 100%);
+}
+
+.bottleIco::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 3px;
+  border-radius: 1px;
+  background: #b9895a;
+}
+
+.badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #8fe3ff;
+  color: #0d3b5c;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------- mobile */
+@media screen and (max-width: 990px) {
+  .seaBar {
+    padding: 0 12px;
+    gap: 4px;
+  }
+
+  .brand { margin-right: 10px; }
+
+  .brandText i { display: none; }
+
+  .brandText b { font-size: 17px; }
+
+  .soundToggle { margin-right: 8px; }
+  .avatarBtn { width: 40px; height: 40px; }
+  .cleatBtn { width: 60px; height: 46px; margin-left: 6px; }
+
+  /* The cards shrink and the panel is centred on the 40px avatar:
+     (40px - 180px) / 2 = -70px. At 390px that leaves a 12px screen margin
+     (avatar centre 288 + half card 90 = 378), so nothing runs off the edge and
+     the cord stays on the cards' centre line. */
+  .accountMenu { width: 180px; right: calc((40px - 180px) / 2); gap: 8px; }
+  .accountMenu .amItem { padding: 10px 12px; border-radius: 12px; font-size: 13px; }
+  .accountMenu .amSub { font-size: 10px; }
+
+  /* keep the rig no larger than on desktop. The anchor is the distance of the
+     centre line from the RIGHT edge, so it must be at least half the card
+     width plus a margin — otherwise the cards hang off the screen edge.
+     Card 200px -> half 100 + 14 margin = 114px. */
+  .dropStage { --u: 0.78; --anchor: 114px; }
+
+  .hangRack, .hangItem, .plink { width: 200px; }
+}
+
+@media screen and (max-width: 560px) {
+  /* small phones: shrink again and keep a clear margin from the edge.
+     Card 150px -> half 75 + 18 margin = 93px anchor. */
+  .dropStage { --u: 0.66; --anchor: 93px; }
+
+  .hangRack, .hangItem, .plink { width: 150px; }
+
+  .plink { padding: 10px 12px; }
+  .plink .ttl { font-size: 14px; }
+  .plink .sub { font-size: 11px; }
+}
+
+/* ---- keepsake book, beside the music button ---------------------------- */
+/* A brass coin the same size as the avatar, so the bar reads as: sound, book,
+   you. The book is the only control here that makes something to take away. */
+.headerBook {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  background: radial-gradient(circle at 32% 28%, #f7e3b0 0%, #dcbb72 42%, #ab8540 78%, #8a682b 100%);
+  border: 2px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 3px 8px rgba(20, 40, 60, .28), inset 0 1px 2px rgba(255, 255, 255, .6);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+
+.headerBook svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.headerBook:hover:not(:disabled) { transform: translateY(-1px) rotate(-2deg); }
+.headerBook:active:not(:disabled) { transform: translateY(0) scale(.96); }
+.headerBook:focus-visible { outline: 2px solid #eaf6ff; outline-offset: 3px; }
+.headerBook:disabled { cursor: default; }
+.headerBook.isBusy { animation: hbPulse 1.4s ease-in-out infinite; }
+.headerBook.isError { box-shadow: 0 0 0 2px #c2553a, 0 3px 8px rgba(20, 40, 60, .28); }
+
+.headerBookRing {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid rgba(70, 45, 10, .25);
+  border-top-color: #4a2f0c;
+  animation: hbSpin .8s linear infinite;
+}
+
+@keyframes hbSpin { to { transform: rotate(360deg); } }
+
+@keyframes hbPulse {
+  0%, 100% { box-shadow: 0 3px 8px rgba(20, 40, 60, .28), inset 0 1px 2px rgba(255, 255, 255, .6); }
+  50% { box-shadow: 0 0 12px rgba(240, 205, 120, .85), inset 0 1px 2px rgba(255, 255, 255, .6); }
+}
+
+@media screen and (max-width: 640px) {
+  .headerBook { margin-right: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headerBook,
+  .headerBookRing,
+  .headerBook.isBusy { transition: none; animation: none; }
+}
+
+/* the book button sits in the bar; the panel hangs from it like the account one */
+.bookWrap {
+  position: relative;
+  margin-right: 12px;
+  flex: 0 0 auto;
+}
+
+.headerBook.isOpen {
+  transform: translateY(1px) scale(.97);
+  box-shadow: 0 1px 4px rgba(20, 40, 60, .35), inset 0 2px 5px rgba(90, 60, 20, .35);
+}
+
+/* ---- the book panel ----------------------------------------------------- */
+/* Same object as the account menu: cord, cards, brass pin, same widths. Only
+   the contents differ, so the two panels read as one family. */
+.bookMenu {
+  /* Centre on the book button by its own width, not by a right offset. The
+     shared `.accountMenu` rule computes `right` from a 180px panel at <=990px;
+     a 232px panel inheriting that offset sat 26px left of the icon. Anchoring
+     the left edge to (centre - half width) is exact at every width. */
+  left: calc(50% - 116px);
+  right: auto;
+  width: 232px;
+}
+
+.bookMenu .bookNote {
+  cursor: default;
+}
+
+.bookMenu .bookNote:hover {
+  background: none;
+  transform: none;
+}
+
+.bookMenu .bookCheck {
+  cursor: pointer;
+}
+
+/* the real input stays in the DOM for the keyboard and screen readers, but the
+   visible tick is drawn on the brass box */
+.bookMenu .bookCheck input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bookMenu .bookBox {
+  position: relative;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(230, 207, 166, .8);
+  background: rgba(6, 24, 36, .38);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
+}
+
+.bookMenu .bookBox::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid #33240c;
+  border-bottom: 2px solid #33240c;
+  transform: rotate(-45deg) scale(0);
+  transform-origin: center;
+  transition: transform .12s ease;
+}
+
+.bookMenu .bookCheck input:checked + .bookBox {
+  background: linear-gradient(180deg, #f4dfae, #c9a253);
+  border-color: #e6cfa6;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .6), 0 1px 2px rgba(0, 0, 0, .3);
+}
+
+.bookMenu .bookCheck input:checked + .bookBox::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+.bookMenu .bookCheck input:focus-visible + .bookBox {
+  outline: 2px solid #eaf6ff;
+  outline-offset: 3px;
+}
+
+/* the last card is the action, so it is poured brass instead of glass */
+.bookMenu .bookGo {
+  background: linear-gradient(160deg, #f0d79a 0%, #d3ab5f 45%, #b0863a 100%);
+  color: #2c1f09;
+  box-shadow: 0 6px 16px rgba(40, 26, 6, .35), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+.bookMenu .bookGo:hover:not(:disabled),
+.bookMenu .bookGo:focus-visible {
+  background: linear-gradient(160deg, #f7e3b6 0%, #dcb96e 45%, #b98f3f 100%);
+}
+
+.bookMenu .bookGo:disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+.bookMenu .bookGo .amSub {
+  color: rgba(44, 31, 9, .72);
+}
+
+.bookMenu .bookGo .amSub.isError {
+  color: #7a2c14;
+}
+
+.bookMenu .bookGoIco {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(60, 40, 10, .18);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.bookMenu .bookGoRing {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.7px solid rgba(44, 31, 9, .25);
+  border-top-color: #2c1f09;
+  animation: hbSpin .8s linear infinite;
+}
+
+/* ---- the price: a card, not a button. It states the one number, once. ---- */
+.bookMenu .bookPrice {
+  cursor: default;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .03) 0 22px, rgba(0, 0, 0, .04) 22px 23px),
+    linear-gradient(160deg, #0b3f5c 0%, #14587c 55%, #1f7fae 100%);
+  box-shadow: 0 10px 20px rgba(13, 59, 92, .3), inset 0 0 0 1px rgba(240, 215, 154, .28);
+}
+
+.bookMenu .bookPrice:hover,
+.bookMenu .bookPrice:focus-visible {
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .03) 0 22px, rgba(0, 0, 0, .04) 22px 23px),
+    linear-gradient(160deg, #0b3f5c 0%, #14587c 55%, #1f7fae 100%);
+  transform: none;
+}
+
+.bookMenu .bookPriceMark {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: #f0d79a;
+}
+
+.bookMenu .bookPriceMark svg {
+  width: 12px;
+  height: 14px;
+}
+
+/* ---- the preview: glass, not brass. It must read as the quiet door. ---- */
+.bookMenu .bookGoQuiet {
+  background: rgba(9, 47, 68, .55);
+  color: #eaf7ff;
+  box-shadow: inset 0 0 0 1px rgba(190, 231, 255, .45);
+}
+
+.bookMenu .bookGoQuiet:hover:not(:disabled),
+.bookMenu .bookGoQuiet:focus-visible {
+  background: rgba(19, 71, 97, .75);
+}
+
+.bookMenu .bookGoQuiet .amSub {
+  color: rgba(214, 238, 251, .74);
+}
+
+.bookMenu .bookGoQuiet .bookGoIco {
+  background: rgba(190, 231, 255, .18);
+  color: #cdeeff;
+}
+
+/* ---- the example: a chip under the cards, not a fourth card ----
+   The panel itself has no background, so bare text here sat straight on the
+   page behind it and washed out over a bright stretch of sea. It carries its
+   own dark glass now, which also makes it obvious as a separate door. */
+.bookMenu .bookExample {
+  display: block;
+  width: fit-content;
+  margin: 2px auto 4px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(8, 40, 58, .72);
+  box-shadow: inset 0 0 0 1px rgba(190, 231, 255, .28);
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  letter-spacing: .02em;
+  color: rgba(234, 247, 255, .9);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(234, 247, 255, .4);
+}
+
+.bookMenu .bookExample:hover,
+.bookMenu .bookExample:focus-visible {
+  background: rgba(19, 71, 97, .85);
+  color: #ffffff;
+  text-decoration-color: rgba(255, 255, 255, .8);
+  outline: none;
+}
+
+@media screen and (max-width: 990px) {
+  .bookMenu {
+    left: calc(50% - 90px);
+    width: 180px;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .bookWrap { margin-right: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookMenu .bookBox::after { transition: none; }
+}

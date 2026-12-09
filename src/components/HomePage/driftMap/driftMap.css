@@ -1,0 +1,230 @@
+/* The sender's drift map — where a bottle is between two real ports. */
+
+.driftMap {
+  position: relative;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 18px;
+  padding: 14px 14px 10px;
+  margin: 12px 0;
+  box-shadow: 0 2px 10px rgba(47, 111, 159, 0.12);
+}
+
+.driftMap.compact {
+  padding: 10px;
+}
+
+.driftMapHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.driftBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #2f6f9f;
+}
+
+.driftBadge.stage-drifting { background: #2f6f9f; }
+.driftBadge.stage-washed_ashore { background: #4a8f72; }
+.driftBadge.stage-in_the_surf { background: #c08a2e; }
+.driftBadge.stage-unclaimed { background: #b9791f; }
+.driftBadge.stage-picked_up { background: #6b5ca5; }
+.driftBadge.stage-thrown { background: #55707f; }
+.driftBadge.stage-sank { background: #4b5a66; }
+
+.driftSimNote {
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: #7a8894;
+  font-style: italic;
+}
+
+.driftMapCanvas {
+  width: 100%;
+  height: 300px;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 0;
+  /* Sea-blue instead of Leaflet's default grey, so any space the tiles have
+     not (yet) covered reads as open ocean rather than a blank grey box. */
+  background: #dfe9f3;
+}
+
+.driftMapCanvas .leaflet-container {
+  background: #dfe9f3;
+}
+
+/* Safety net: a global `img { border-radius: 50% }` elsewhere once rounded the
+   map tiles into circles, leaving grey gaps between them. This keeps tiles
+   square no matter what any broad rule does. */
+.leaflet-container img,
+.leaflet-tile,
+.leaflet-tile-pane img {
+  border-radius: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.driftMap.compact .driftMapCanvas {
+  height: 210px;
+}
+
+/* Leaflet pins are inline divs (the default PNG markers break under CRA). */
+.driftPin { background: transparent; border: none; }
+
+.driftPinDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* A tiny corked glass bottle drawn inside the round pin — the same old
+   message-in-a-bottle the throw animation uses, so the map agrees with it. */
+.driftPinMini {
+  position: relative;
+  display: block;
+  width: 9px;
+  height: 17px;
+  border-radius: 3px 3px 4px 4px;
+  background: linear-gradient(90deg, #2f4d39, #6fa085 55%, #2b4633);
+}
+
+/* neck + cork */
+.driftPinMini::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 6px;
+  background: linear-gradient(180deg, #b9895a 0 40%, #4f7d63 40% 100%);
+  border-radius: 1px;
+}
+
+.driftStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.driftStat {
+  flex: 1 1 110px;
+  background: rgba(47, 111, 159, 0.07);
+  border-radius: 12px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.driftStat b {
+  display: block;
+  font-size: 16px;
+  color: #244a68;
+}
+
+.driftStat b small {
+  font-size: 11px;
+  color: #6b8298;
+  font-weight: 400;
+}
+
+.driftStat span {
+  display: block;
+  font-size: 11px;
+  color: #6f7f8c;
+  margin-top: 2px;
+}
+
+.driftTimeline {
+  list-style: none;
+  margin: 14px 0 6px;
+  padding: 0 0 0 6px;
+  border-left: 2px dotted #c3d2de;
+}
+
+.driftTimeline li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0 4px 14px;
+  font-size: 13px;
+  color: #8a99a6;
+}
+
+.driftTimeline li.done { color: #2f6f9f; }
+.driftTimeline li.active { color: #b9791f; font-weight: 600; }
+
+.driftDot {
+  position: absolute;
+  left: -7px;
+  top: 9px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cfdae3;
+  border: 2px solid #fff;
+}
+
+.driftTimeline li.done .driftDot { background: #2f6f9f; }
+.driftTimeline li.active .driftDot { background: #e8a33d; }
+
+.driftStageName { flex: 1; }
+
+.driftStageAt {
+  font-size: 11.5px;
+  color: #93a1ad;
+  white-space: nowrap;
+}
+
+.driftDisclaimer {
+  font-size: 11px;
+  color: #8d9aa5;
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.driftRehand {
+  font-size: 12px;
+  color: #7a6a3a;
+  background: rgba(232, 163, 61, 0.14);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+
+/* The honest ending: nobody found it. Quiet, not alarming — the sea keeping a
+   secret is the theme, not a failure. */
+.driftOutcome {
+  font-size: 13px;
+  font-style: italic;
+  color: #4b5a66;
+  background: rgba(75, 90, 102, 0.1);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin: 10px 0 0;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media screen and (max-width: 990px) {
+  .driftMapCanvas { height: 230px; }
+  .driftStat { flex: 1 1 45%; }
+}

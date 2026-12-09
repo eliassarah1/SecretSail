@@ -1,0 +1,536 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { NavLink, useSearchParams } from 'react-router-dom';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import api, { isLoggedIn } from '../../api';
+import Header from '../HomePage/Header/Header';
+import './Sea.css';
+
+/**
+ * The public sea.
+ *
+ * This is the only page on the site that shows other people's bottles to a
+ * visitor who is not signed in — so it shows the least it possibly can. A
+ * bottle here is a dot on the water: where it was thrown from, how far it has
+ * come, how long it has been adrift, and whether it is still aimed at someone
+ * or waiting on its shore.
+ *
+ * It never shows the text, who wrote it, or where it is going. The server
+ * strips those fields before they ever reach this page (see server/public.js),
+ * and this component only reads the whitelisted voyage fields.
+ */
+
+const BOTTLE_PIN = L.divIcon({
+  className: 'seaPin',
+  html: '<div class="seaPinDot"><span class="seaPinMini"></span></div>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+});
+
+const ORIGIN_PIN = L.divIcon({
+  className: 'seaPin',
+  html: '<div class="seaPinDot seaPinOrigin">⚓</div>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+});
+
+const SELECTED_PIN = L.divIcon({
+  className: 'seaPin',
+  html: '<div class="seaPinDot seaPinSelected"><span class="seaPinMini"></span></div>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+});
+
+/** One line of the route a bottle has travelled so far. */
+const fmtDays = (d) => {
+  const n = Number(d) || 0;
+  if (n < 1) return `${Math.round(n * 24)} h`;
+  return `${n.toFixed(1)} d`;
+};
+
+/**
+ * The public stage vocabulary, mirroring the server's publicVoyage() status.
+ * One map, used by the tally, the card badge and the popup, so the label on
+ * the Sea tab can never disagree with the bottle's own detail page.
+ */
+const STAGE = {
+  drifting: { label: 'at sea', cls: 'drifting', popup: 'Drifting at sea' },
+  washed_ashore: { label: 'washed ashore', cls: 'waiting', popup: 'Washed ashore' },
+  waiting_shore: { label: 'waiting on a shore', cls: 'waiting', popup: 'Waiting on a shore' },
+  picked_up: { label: 'picked up', cls: 'drifting', popup: 'Picked up and read' },
+  gone: { label: 'the sea kept it', cls: 'waiting', popup: 'The sea kept it' },
+};
+const stageOf = (s) => STAGE[s] || STAGE.drifting;
+
+/**
+ * Keeps a marker ref per bottle id so a list click can open that marker's own
+ * popup (Leaflet only opens popups on the marker instance, not by coordinate).
+ */
+const SeaBottleMarker = ({ bottle, selected, markerRefs, onSelect }) => {
+  const ref = useRef(null);
+  const setRef = (node) => {
+    ref.current = node;
+    if (node) markerRefs.current[bottle.id] = node;
+  };
+  const isWaiting = bottle.status === 'waiting_shore' || bottle.status === 'washed_ashore';
+  const isSelected = selected && selected.id === bottle.id;
+
+  useEffect(() => {
+    // Closing happens elsewhere; opening is driven by the `selected` state so a
+    // list click and a pin click both land on the same marker popup.
+    if (isSelected && ref.current) {
+      ref.current.openPopup();
+    }
+  }, [isSelected]);
+
+  return (
+    <Marker
+      ref={setRef}
+      position={[bottle.lat, bottle.lon]}
+      icon={isSelected ? SELECTED_PIN : isWaiting ? ORIGIN_PIN : BOTTLE_PIN}
+      zIndexOffset={isSelected ? 1000 : 0}
+      // Clicking the pin selects the bottle, exactly like clicking its card in
+      // the list below: same state, so the trail is fetched and drawn either way.
+      eventHandlers={{ click: () => onSelect && onSelect(bottle) }}
+    >
+      <Popup>
+        <b>{stageOf(bottle.status).popup}</b>
+        <br />
+        Thrown from {bottle.fromName || 'somewhere'}
+        <br />
+        {bottle.kmDone} km · {fmtDays(bottle.daysAtSea)} adrift
+      </Popup>
+    </Marker>
+  );
+};
+
+/**
+ * Unwrap a trail's longitudes so the drawn line takes the SHORT way round the
+ * globe.
+ *
+ * The server publishes real coordinates, so a Pacific leg can arrive as
+ * `-179.95 → 180`. Leaflet interpolates those literally, from one end of the
+ * world to the other, and the line sweeps across every continent in between —
+ * the "trail crosses land" seen on screen even though both points, and the
+ * 0.05° step between them, are water. Re-adding 360 to any step longer than
+ * half a globe keeps every hop inside ±180 of the previous point, which is the
+ * same rule the server's own land test uses.
+ */
+const unwrapLons = (pts) => {
+  if (!Array.isArray(pts) || pts.length < 2) return pts || [];
+  const out = [{ lat: pts[0].lat, lon: pts[0].lon }];
+  for (let i = 1; i < pts.length; i++) {
+    const prev = out[i - 1];
+    let lon = pts[i].lon;
+    while (lon - prev.lon > 180) lon -= 360;
+    while (lon - prev.lon < -180) lon += 360;
+    out.push({ lat: pts[i].lat, lon });
+  }
+  return out;
+};
+
+/**
+ * Pans/zooms the map to the selected bottle so the list and the map are linked.
+ * Runs whenever the selection changes.
+ */
+const FocusSelected = ({ selected, trail }) => {
+  const map = useMap();
+  // The trail for the CURRENT selection only — a stale trail for a bottle the
+  // visitor already clicked away from must not drive the viewport.
+  const points =
+    trail && selected && trail.id === selected.id ? trail.points : null;
+
+  useEffect(() => {
+    if (!selected || selected.lat == null || selected.lon == null) return;
+    try {
+      // Once the trail is known, frame the WHOLE journey rather than the dot —
+      // otherwise a long voyage has its origin cropped off-screen and the line
+      // reads as a stub. Fall back to the dot while the trail is still loading.
+      if (points && points.length >= 2) {
+        const bounds = points.map((p) => [p.lat, p.lon]);
+        map.flyToBounds(bounds, {
+          padding: [60, 60],
+          duration: 0.7,
+          maxZoom: 6,
+        });
+      } else {
+        map.flyTo([selected.lat, selected.lon], Math.max(map.getZoom(), 4), {
+          duration: 0.7,
+        });
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    // `points` is derived from trail+selected; depending on both is what makes
+    // the map re-frame when the trail arrives after the initial dot-centred fly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, points, map]);
+  return null;
+};
+
+/**
+ * When a tally card filters the sea, frame the remaining pins so the map shows
+ * the same set as the list instead of leaving half the viewport empty. It fits
+ * once per filter (not on every 60s poll), and clearing the filter zooms back
+ * out to the whole sea.
+ */
+const FitFilter = ({ bottles, filter }) => {
+  const map = useMap();
+  const fittedFor = useRef(null);
+
+  useEffect(() => {
+    if (fittedFor.current === filter || !bottles.length) return;
+    const points = bottles
+      .filter((b) => b.lat != null && b.lon != null)
+      .map((b) => [b.lat, b.lon]);
+    if (!points.length) return;
+    fittedFor.current = filter;
+    try {
+      map.flyToBounds(points, {
+        padding: [60, 60],
+        duration: 0.7,
+        maxZoom: filter ? 6 : 4,
+      });
+    } catch (e) {
+      /* ignore */
+    }
+    // `bottles` is what supplies the coordinates; fitting again when the poll
+    // adds a bottle would yank the map while the user is reading it, so the
+    // fittedFor guard deliberately limits this to one fit per filter value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, bottles.length, map]);
+
+  return null;
+};
+
+const Sea = () => {
+  // Anonymous visitors (no account) get the sea as a BROADCAST, not a directory:
+  // only the map, big and clear. No per-bottle list and no trail, so they can
+  // never read where a bottle was thrown from or the path it has taken. A
+  // signed-in user still gets the full list + traceable routes.
+  //
+  // BUGFIX: this used to be a plain `const anon = !isLoggedIn()` read once on
+  // the first render. On a hard load of /Sea the component can mount before the
+  // stored session is rehydrated, so `isLoggedIn()` returned false and the page
+  // locked itself into broadcast mode for the whole visit — the signed-in user
+  // got the header but no list and a "Sign in" back-link. It now re-checks when
+  // the tab regains focus (covers a login in another tab) via `authTick`.
+  const [authTick, setAuthTick] = useState(0);
+  useEffect(() => {
+    const recheck = () => setAuthTick((n) => n + 1);
+    window.addEventListener('focus', recheck);
+    window.addEventListener('storage', recheck);
+    document.addEventListener('visibilitychange', recheck);
+    return () => {
+      window.removeEventListener('focus', recheck);
+      window.removeEventListener('storage', recheck);
+      document.removeEventListener('visibilitychange', recheck);
+    };
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const anon = useMemo(() => !isLoggedIn(), [authTick]);
+  const [bottles, setBottles] = useState([]);
+  const [loadError, setLoadError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(null);
+  // Which status card is acting as a filter. `null` = show everything. The
+  // tally cards are buttons on the signed-in page; clicking one narrows BOTH
+  // the map pins and the list to that status, clicking it again clears it.
+  const [filter, setFilter] = useState(null);
+
+  // A visitor who signs out in another tab must not be left on a filtered map
+  // with the tally hidden (there would be no card left to click to clear it).
+  useEffect(() => {
+    if (anon) setFilter(null);
+  }, [anon]);
+  // The path the selected bottle has travelled, fetched on demand. Keyed by id
+  // so a stale response for a bottle the visitor has already clicked away from
+  // can be discarded instead of drawn over the new selection.
+  const [trail, setTrail] = useState(null);
+  const [trailFor, setTrailFor] = useState(null);
+  const markerRefs = useRef({});
+  const cardRefs = useRef({});
+  const [searchParams] = useSearchParams();
+  // The "see it on the sea" link from a bottle's own page carries its id.
+  // We honour it once the bottle is actually in the list — a bottle already
+  // picked up or sunk is not on the map, so the link quietly does nothing.
+  const wantedId = Number(searchParams.get('bottle')) || null;
+  const [deepLinked, setDeepLinked] = useState(false);
+
+  const load = () => {
+    api
+      .publicMap()
+      .then((res) => {
+        setBottles(res.bottles || []);
+        setLoadError('');
+      })
+      .catch((err) => setLoadError(err.message))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    load();
+    // Bottles drift and new ones are thrown, so the sea is refreshed on a slow
+    // timer. Nothing here is personal, so a poll cannot disturb anyone.
+    const id = setInterval(load, 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  const center = useMemo(() => {
+    const withPos = bottles.filter((b) => b.lat != null && b.lon != null);
+    if (!withPos.length) return [20, 0];
+    const lat = withPos.reduce((s, b) => s + b.lat, 0) / withPos.length;
+    const lon = withPos.reduce((s, b) => s + b.lon, 0) / withPos.length;
+    return [lat, lon];
+  }, [bottles]);
+
+  const atSea = bottles.filter((b) => b.status === 'drifting').length;
+  const waiting = bottles.filter((b) => b.status === 'waiting_shore').length;
+  const arrived = bottles.filter((b) => b.status === 'washed_ashore').length;
+  const read = bottles.filter((b) => b.status === 'picked_up').length;
+
+  // The tally doubles as the filter bar. Keep the counts on the FULL sea so a
+  // filter never makes its own number change; only the map/list narrow.
+  const filters = [
+    { key: 'drifting', label: 'drifting', count: atSea },
+    { key: 'washed_ashore', label: 'washed ashore', count: arrived },
+    { key: 'waiting_shore', label: 'waiting on a shore', count: waiting },
+    ...(read > 0 ? [{ key: 'picked_up', label: 'picked up', count: read }] : []),
+  ];
+
+  const visibleBottles = useMemo(
+    () => (filter ? bottles.filter((b) => b.status === filter) : bottles),
+    [bottles, filter]
+  );
+
+  const toggleFilter = (key) => {
+    setFilter((current) => (current === key ? null : key));
+    // Drop the selection so a trail/popup for a bottle that the new filter
+    // hides cannot stay on the map by itself.
+    setSelected(null);
+  };
+
+  // Clicking a card selects that bottle: highlight it, pan the map to it and
+  // open its popup, so the list and the map are two views of the same thing.
+  const selectFromList = (b) => {
+    setSelected(b);
+    const marker = markerRefs.current[b.id];
+    if (marker) marker.openPopup();
+  };
+
+  // Fetch the selected bottle's trail. Cleared immediately on deselect so a
+  // previous bottle's line never lingers under a new one. The `trailFor` guard
+  // discards a late response for a bottle the visitor has already moved off.
+  useEffect(() => {
+    if (!selected) {
+      setTrail(null);
+      setTrailFor(null);
+      return undefined;
+    }
+    let alive = true;
+    const id = selected.id;
+    const stale = () => {
+      // A 404 means the bottle left the sea while the visitor was looking at
+      // it (delivered, or sunk). Drop the stale dot from the map immediately
+      // rather than leaving a pin for a bottle that is no longer there.
+      setBottles((prev) => prev.filter((b) => b.id !== id));
+      setSelected((cur) => (cur && cur.id === id ? null : cur));
+    };
+    api
+      .publicTrail(id)
+      .then((res) => {
+        if (!alive) return;
+        const ok = res && Array.isArray(res.points) && res.points.length > 1;
+        // Tag with the bottle id so FocusSelected can tell a current trail from
+        // a stale one, and re-frame the map only for the live selection.
+        setTrail(ok ? { id, points: res.points, kmDone: res.kmDone } : null);
+        setTrailFor(id);
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setTrail(null);
+        setTrailFor(id);
+        if (err && err.status === 404) stale();
+      });
+    return () => {
+      alive = false;
+    };
+  }, [selected]);
+
+  // The link from a bottle's own page lands here with ?bottle=<id>. Once that
+  // bottle is in the list, open on it: highlight the card, pan the map, open
+  // its popup and scroll the card into view — so the visitor sees the very
+  // dot they came for, not the middle of the sea. Runs once.
+  useEffect(() => {
+    if (deepLinked || !wantedId || loading) return;
+    const match = bottles.find((b) => Number(b.id) === wantedId);
+    if (!match) return;
+    setSelected(match);
+    const marker = markerRefs.current[match.id];
+    if (marker) marker.openPopup();
+    const card = cardRefs.current[match.id];
+    if (card && card.scrollIntoView) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    setDeepLinked(true);
+  }, [bottles, loading, wantedId, deepLinked]);
+
+  return (
+    <div className={`Sea ${anon ? 'Sea--broadcast' : ''}`}>
+      <Header />
+      <div className="seaShell">
+        <header className="seaHead">
+          <div>
+            <NavLink to={isLoggedIn() ? '/Home' : '/LogInAndSignUp'} className="seaBack">
+              ← {isLoggedIn() ? 'Back to your bottles' : 'Sign in'}
+            </NavLink>
+            <h1>The sea</h1>
+            <p className="seaSub">
+              {anon
+                ? 'Every bottle still out there, right now. Sign in to see where each one came from.'
+                : 'Every bottle still out there, right now — click one to trace its path.'}
+            </p>
+          </div>
+          <div
+            className={`seaTally${filters.length === 4 ? ' seaTally--four' : ''}`}
+            style={{ display: anon ? 'none' : undefined }}
+          >
+            {filters.map(({ key, label, count }) => {
+              const active = filter === key;
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  className={`seaTallyItem${active ? ' isActive' : ''}`}
+                  onClick={() => toggleFilter(key)}
+                  aria-pressed={active}
+                  title={
+                    active
+                      ? `Showing only ${label} — click to show all`
+                      : `Show only bottles ${label}`
+                  }
+                >
+                  <b>{count}</b>
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        <div className="seaMapWrap">
+          <MapContainer
+            center={center}
+            zoom={2}
+            minZoom={1}
+            scrollWheelZoom
+            className="seaMapCanvas"
+            attributionControl={false}
+          >
+            {/* Esri "World Street Map" basemap. Light/normal look, as the user
+                rejected the dark map. Chosen over OpenStreetMap (volunteer
+                servers forbid app use and block us) and CARTO (now serves an
+                "API KEY REQUIRED" watermark instead of map pixels). Esri's
+                public basemap servers are built for app traffic and need no
+                key. */}
+            <TileLayer
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+              maxZoom={16}
+              attribution="Tiles &copy; Esri"
+            />
+            <FocusSelected selected={selected} trail={trail} />
+            <FitFilter bottles={visibleBottles} filter={filter} />
+            {/* The travelled path of the selected bottle. Drawn UNDER the pins
+                (it is added before them) so the dot is never hidden by its own
+                wake. Only ever the path so far — never the route ahead.
+                Signed-in only: for an anonymous visitor the trail would reveal
+                where the bottle came from, which the sea page must not expose. */}
+            {!anon && trail && trailFor === selected?.id && trail.points.length > 1 && (
+              <Polyline
+                positions={unwrapLons(trail.points).map((pt) => [pt.lat, pt.lon])}
+                pathOptions={{
+                  color: '#e0b45c',
+                  weight: 2,
+                  opacity: 0.85,
+                  dashArray: '4 6',
+                  lineCap: 'round',
+                  // NOTE: Leaflet does not reliably carry `className` through
+                  // pathOptions onto the rendered <path>, so the glow is applied
+                  // via the pane-wide rule in Sea.css instead. Kept here as a
+                  // hint only; the real styling is colour/weight/dash above.
+                }}
+              />
+            )}
+            {visibleBottles.map((b) =>
+              b.lat == null || b.lon == null ? null : (
+                <SeaBottleMarker
+                  key={b.id}
+                  bottle={b}
+                  selected={selected}
+                  markerRefs={markerRefs}
+                  onSelect={selectFromList}
+                />
+              )
+            )}
+          </MapContainer>
+          <p className="seaMapNote">
+            Simulated routes between real places — there is no live GPS at sea.
+          </p>
+        </div>
+
+        {loading && !bottles.length && <div className="seaEmpty">Reading the tide…</div>}
+
+        {!loading && loadError && <div className="seaEmpty seaErr">{loadError}</div>}
+
+        {!loading && !loadError && !bottles.length && (
+          <div className="seaEmpty">
+            <div className="seaEmptyGlyph">🌊</div>
+            <p>The sea is empty right now.</p>
+            <p className="seaEmptySub">
+              No bottles are out there at this moment. Throw one and give it somewhere to go.
+            </p>
+          </div>
+        )}
+
+        {/* The list and the tally are a signed-in view. An anonymous visitor
+            sees the sea itself and nothing that identifies where a bottle came
+            from — no origin names, no distances, no route. */}
+        {!anon && (
+        <div className="seaList">
+          {visibleBottles.map((b) => (
+            <button
+              key={b.id}
+              ref={(node) => { cardRefs.current[b.id] = node; }}
+              className={`seaCard ${selected && selected.id === b.id ? 'isSelected' : ''}`}
+              onClick={() => selectFromList(b)}
+            >
+              <span className={`seaCardBadge ${stageOf(b.status).cls}`}>
+                {stageOf(b.status).label}
+              </span>
+              <span className="seaCardWhere">from {b.fromName || 'somewhere'}</span>
+              <span className="seaCardMeta">
+                {b.kmDone} km · {fmtDays(b.daysAtSea)}
+              </span>
+            </button>
+          ))}
+        </div>
+        )}
+
+        <footer className="seaFoot">
+          <NavLink to={isLoggedIn() ? '/Home' : '/LogInAndSignUp'} className="seaCta">
+            {isLoggedIn() ? 'Throw another bottle' : 'Sign in to throw a bottle'}
+          </NavLink>
+          {anon && (
+            <p className="seaAnonNote">
+              The sea is open to anyone. Sign in only if you want to throw, follow a
+              bottle's voyage, or receive one.
+            </p>
+          )}
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+export default Sea;

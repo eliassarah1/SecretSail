@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecretSail — lighting study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:'EB Garamond', Georgia, serif;
+    background:#0c1114;color:#e9e2d3;
+    padding:26px 16px 70px;
+  }
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:.4px}
+  .lede{margin:0 0 28px;font-size:13.5px;opacity:.62;max-width:70ch;line-height:1.55}
+  .variant{margin:0 0 44px}
+  .variant h2{font-size:14px;margin:0 0 3px;letter-spacing:1.8px;text-transform:uppercase;opacity:.92}
+  .variant p.note{margin:0 0 13px;font-size:12.5px;opacity:.55;max-width:78ch;line-height:1.45}
+  .row{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
+
+  .cell{
+    position:relative;border-radius:8px;padding:18px 14px 16px;
+    display:flex;align-items:stretch;
+    overflow:hidden;
+  }
+  /* the sheet — identical original parchment photo for all six types */
+  .card{
+    position:relative;width:100%;border-radius:2px;
+    padding:15px 13px 26px;
+    font-family:var(--f);font-size:var(--s);line-height:var(--lh);color:var(--ink);
+    background-color:#f0e6cf;
+    background-image:url("paper.jpg");
+    background-size:cover;background-position:center;
+  }
+  .card .type{
+    font-family:'Poppins',sans-serif;font-size:8.5px;letter-spacing:1.5px;
+    text-transform:uppercase;opacity:.62;margin-bottom:9px;
+    display:flex;align-items:center;gap:5px;
+  }
+  .card .seal{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .card .msg{white-space:pre-line}
+  .card.ruled .msg{
+    background-image:repeating-linear-gradient(to bottom, rgba(120,130,145,.20) 0 1px, rgba(0,0,0,0) 1px var(--lh));
+  }
+  .card .from{
+    position:absolute;bottom:9px;right:11px;font-family:'Poppins',sans-serif;
+    font-size:8px;letter-spacing:.8px;opacity:.4;
+  }
+
+  /* ---------- A : ROOM LIGHT — one room per feeling ---------------------- */
+  .A .cell{background:var(--room);box-shadow:inset 0 0 80px rgba(0,0,0,.45)}
+  .A .card{box-shadow:0 16px 32px rgba(0,0,0,.5)}
+
+  /* ---------- B : SPOTLIGHT — dark site, the bottle is the light -------- */
+  .B .row{gap:13px}
+  .B .cell{background:#07080a}
+  .B .cell::before{
+    content:'';position:absolute;inset:-30% -10% -10%;
+    background:radial-gradient(58% 52% at 50% 22%, rgba(255,238,205,.22), rgba(0,0,0,0) 68%);
+    pointer-events:none;
+  }
+  .B .card{box-shadow:0 22px 44px rgba(0,0,0,.8), 0 0 34px rgba(255,236,200,.12)}
+
+  /* ---------- C : WEATHER — tinted air, sheet stays bright -------------- */
+  .C .cell{background:linear-gradient(165deg,var(--sky1),var(--sky2))}
+  .C .cell::before{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(85% 65% at 22% 0%, rgba(255,255,255,.38), rgba(255,255,255,0) 62%);
+  }
+  .C .card{box-shadow:0 10px 20px rgba(0,0,0,.30)}
+
+  @media (max-width:1180px){ .row{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:680px){ .row{grid-template-columns:repeat(2,1fr)} .cell{padding:12px 9px} }
+</style>
+</head>
+<body>
+<h1>SecretSail — lighting study</h1>
+<p class="lede">Three ways for the <b>message type</b> to change the light around the sheet. The paper never changes: it is the same original parchment photograph in all eighteen cards. Only the room, the air and the shadows move.</p>
+<div id="app"></div>
+
+<script>
+const TYPES = [
+  { key:'secret', label:'Secret', ink:'#2b3a67', accent:'#8d2f3c',
+    font:"'EB Garamond', Georgia, serif", size:'15.5px', lh:'1.45',
+    text:"I never told anyone this.\nSome nights I still walk past your old\nstreet and pretend I am passing through.",
+    room:'linear-gradient(160deg,#20303e,#0b1117)',
+    sky1:'#46586b', sky2:'#1b232c' },
+  { key:'confession', label:'Confession', ink:'#3f4750', accent:'#7d8a99',
+    font:"'Caveat', cursive", size:'19px', lh:'26px', ruled:true,
+    text:"I broke something of yours and let\nyou believe it was the wind.\nI have carried that wind since.",
+    room:'linear-gradient(160deg,#43474a,#1a1c1e)',
+    sky1:'#7b7f82', sky2:'#35383c' },
+  { key:'apology', label:'Apology', ink:'#33475b', accent:'#5d7a90',
+    font:"'EB Garamond', Georgia, serif", size:'15.5px', lh:'1.45',
+    text:"I am sorry for the way I left.\nYou deserved a conversation,\nnot a closed door.",
+    room:'linear-gradient(160deg,#33414c,#141b20)',
+    sky1:'#9aadbb', sky2:'#46545f' },
+  { key:'motivation', label:'Motivation', ink:'#191919', accent:'#c8952b',
+    font:"'Poppins', sans-serif", size:'13.5px', lh:'1.55',
+    text:"You are not behind.\nYou are early,\nin a race nobody told you had started.",
+    room:'linear-gradient(160deg,#54431c,#1c1607)',
+    sky1:'#f0c96d', sky2:'#7d5c1d' },
+  { key:'diary', label:'Diary', ink:'#566058', accent:'#7e8b7f',
+    font:"'IBM Plex Mono', monospace", size:'12px', lh:'20px', ruled:true,
+    text:"14 March. Still no answer.\nWrote three letters, sent none.\nThe sea is the only honest listener.",
+    room:'linear-gradient(160deg,#443d28,#17140c)',
+    sky1:'#9a9070', sky2:'#3c3626' },
+  { key:'gratitude', label:'Gratitude', ink:'#3d4a40', accent:'#8a9a7b',
+    font:"'EB Garamond', Georgia, serif", size:'15px', lh:'1.45',
+    text:"Thank you for the year you\ncarried me without saying so.\nI noticed. I always noticed.",
+    room:'linear-gradient(160deg,#4a5645,#161c14)',
+    sky1:'#d3dcbe', sky2:'#5f6c53' },
+];
+
+const VARIANTS = [
+  { id:'A', name:'A — Room light',
+    note:'The room takes the colour of the feeling: a confession sits in a grey overcast room, a diary under one warm lamp, a gratitude at first light. Keeps the paper the brightest thing without going dark.' },
+  { id:'B', name:'B — Spotlight',
+    note:'The site goes quiet and dark and the bottle is the only lit thing on screen. Most dramatic, most "the sea kept this for you" — works only if the header and nav dim with it, otherwise it reads as a bug.' },
+  { id:'C', name:'C — Weather',
+    note:'No darkness at all: the air around the sheet is tinted instead — grey rain for a confession, gold noon for motivation, dawn for gratitude. Softest of the three, reads as atmosphere rather than as a mode.' },
+];
+
+const app = document.getElementById('app');
+for (const v of VARIANTS) {
+  const sec = document.createElement('section');
+  sec.className = 'variant ' + v.id;
+  sec.innerHTML = `<h2>${v.name}</h2><p class="note">${v.note}</p><div class="row"></div>`;
+  const row = sec.querySelector('.row');
+  for (const t of TYPES) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.setProperty('--room', t.room);
+    cell.style.setProperty('--sky1', t.sky1);
+    cell.style.setProperty('--sky2', t.sky2);
+    const card = document.createElement('div');
+    card.className = 'card' + (t.ruled ? ' ruled' : '');
+    card.style.setProperty('--f', t.font);
+    card.style.setProperty('--s', t.size);
+    card.style.setProperty('--lh', t.lh);
+    card.style.setProperty('--ink', t.ink);
+    card.style.setProperty('--accent', t.accent);
+    card.innerHTML = `<div class="type"><span class="seal"></span>${t.label}</div>
+      <div class="msg">${t.text}</div><div class="from">found on the tide</div>`;
+    cell.appendChild(card);
+    row.appendChild(cell);
+  }
+  app.appendChild(sec);
+}
+
+// ?only=A|B|C — render a single variant, used for the screenshots.
+const only = new URLSearchParams(location.search).get('only');
+if (only) {
+  document.querySelectorAll('.variant').forEach((s) => {
+    if (!s.classList.contains(only)) s.remove();
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+/*
+ * SeaLayer — the sea and sky by time of day (variant 8, final).
+ *
+ * HARD RULE: only the sea and sky background changes. Nothing else is styled
+ * here. There is no rule in this file that selects the card, the porthole, the
+ * brand, the menu, Donate, Log in / Sign up, the notice strip or any text.
+ * The chrome is the REAL site's own, served from the real build; this stylesheet
+ * only adds layers BEHIND it, plus the sea tint itself.
+ *
+ * Every layer:
+ *   - is inserted as the first child of <body>, before all content
+ *   - sits at z-index 0 with pointer-events: none
+ *   - aligns to the horizon at 58% (measured on the real clip: row 419 of 720)
+ *   - animates only transform and opacity
+ *
+ * Phases are selected by a class on <html>: .seal-dawn, .seal-day,
+ * .seal-dusk, .seal-night. DAY adds NOTHING AT ALL, so day is byte-identical
+ * to today's site.
+ */
+
+/* ---------------------------------------------------------------- stack */
+
+#sea-layer {
+  position: fixed;
+  inset: 0;
+  /* 1, not 0: the app's own <video> wrapper is position:fixed; z-index:0, and a
+     layer at 0 loses to it on DOM order. Content starts far above this. */
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  /* horizon, measured from the real clip */
+  --seal-hz: 58%;
+}
+
+#sea-layer > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The sea tint sits on top of the video but under the content. It is a plain
+   colour wash: no blur, no backdrop-filter, nothing that could bleed onto the
+   chrome. */
+.seal-wash {
+  inset: 0;
+  opacity: 0;
+  transition: none;
+}
+
+/* =================================================================
+ * DAY — nothing. The class exists but no layer is painted, so the
+ * page is exactly what the live site shows today.
+ * ================================================================= */
+
+/* =================================================================
+ * DAWN — pale gold and mint sky wash, small sun just above the horizon,
+ * thin low mist band. Bright and fresh.
+ * ================================================================= */
+
+.seal-dawn .seal-wash {
+  opacity: 1;
+  background:
+    /* 12D: warmer gold-peach on the horizon band so dawn is clearly distinct
+       from day on the phone too, while the sky stays bright. */
+    linear-gradient(180deg,
+      rgba(206, 236, 226, 0.46) 0%,
+      rgba(232, 238, 198, 0.36) 24%,
+      rgba(255, 226, 176, 0.46) 44%,
+      rgba(255, 198, 138, 0.52) var(--seal-hz),
+      rgba(196, 226, 232, 0.20) 100%);
+}
+
+/* the sun: small, LOW above the horizon so it reads as rising, in the open sky
+   to the RIGHT of the card (the card covers the centre of the horizon, so a
+   centred sun would be hidden behind it). Gap under the disc: 66px at 1440x900,
+   scaled below for phone. Disc + visible glow clear the horizon; the faint outer
+   falloff is clipped by #sea-layer overflow:hidden so nothing sits on the water. */
+.seal-dawn .seal-sun {
+  right: 11%;
+  left: auto;
+  top: calc(var(--seal-hz) - 138px);
+  width: 72px;
+  height: 72px;
+  margin-left: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%,
+    #fffef8 0%,
+    #fff8dc 42%,
+    #ffe7ae 66%,
+    #ffd68c 86%,
+    rgba(255, 214, 140, 0) 100%);
+  box-shadow:
+    0 0 calc(26px) calc(8px) rgba(255, 240, 190, 0.70),
+    0 0 calc(64px) calc(26px) rgba(255, 214, 140, 0.38);
+  opacity: 1;
+  animation: seal-breathe 13s ease-in-out infinite alternate;
+}
+
+@keyframes seal-breathe {
+  from { transform: scale(1);    opacity: 0.92; }
+  to   { transform: scale(1.05); opacity: 1; }
+}
+
+/* thin low mist band, feathered both ways */
+.seal-dawn .seal-mist {
+  left: -4%;
+  right: -4%;
+  top: calc(var(--seal-hz) - 30px);
+  height: 58px;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 253, 244, 0.46) 46%,
+    rgba(255, 253, 244, 0.30) 62%,
+    rgba(255, 255, 255, 0) 100%);
+  filter: blur(7px);
+  animation: seal-drift 34s ease-in-out infinite alternate;
+}
+
+@keyframes seal-drift {
+  from { transform: translate3d(-2.5%, 0, 0); opacity: 0.82; }
+  to   { transform: translate3d(2.5%, 0, 0);  opacity: 1; }
+}
+
+/* =================================================================
+ * DUSK — warm orange to purple sky, larger orange sun sitting just ABOVE the
+ * horizon. No reflection layer, no moon.
+ * ================================================================= */
+
+.seal-dusk .seal-wash {
+  opacity: 1;
+  background:
+    linear-gradient(180deg,
+      rgba(108, 92, 158, 0.40) 0%,
+      rgba(196, 126, 150, 0.36) 22%,
+      rgba(255, 158, 104, 0.42) 44%,
+      rgba(255, 176, 108, 0.44) var(--seal-hz),
+      rgba(78, 84, 132, 0.34) 100%);
+}
+
+/* the sun: larger, fully ABOVE the horizon — a sun in the sky just above the
+   sea, never dipping into the water. Gap under the disc: 33px at 1440x900,
+   scaled below for phone. In the open sky to the RIGHT of the card. */
+.seal-dusk .seal-sun {
+  right: 11%;
+  left: auto;
+  top: calc(var(--seal-hz) - 157px);
+  width: 124px;
+  height: 124px;
+  margin-left: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%,
+    #fffaf0 0%,
+    #ffe9c2 34%,
+    #ffc07a 62%,
+    #ff9a4e 84%,
+    rgba(255, 150, 88, 0) 100%);
+  box-shadow:
+    0 0 calc(38px) calc(12px) rgba(255, 196, 128, 0.62),
+    0 0 calc(96px) calc(38px) rgba(255, 150, 84, 0.34);
+  opacity: 1;
+  animation: seal-sink 20s ease-in-out infinite alternate;
+}
+
+@keyframes seal-sink {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(0, 5px, 0) scale(1.02); }
+}
+
+/* dusk gets a low warm haze but no sun disc besides the one above */
+.seal-dusk .seal-mist {
+  left: -4%;
+  right: -4%;
+  top: calc(var(--seal-hz) - 18px);
+  height: 40px;
+  background: linear-gradient(180deg,
+    rgba(255, 196, 140, 0) 0%,
+    rgba(255, 200, 148, 0.30) 52%,
+    rgba(255, 196, 140, 0) 100%);
+  filter: blur(6px);
+}
+
+/* =================================================================
+ * NIGHT — deep blue (not black) sky and sea, a moon with a soft halo and
+ * 25-40 faint twinkling stars. No reflection layer on the water.
+ * ================================================================= */
+
+/* NIGHT wash — 12C density RESTORED in 12D-revert. The 12D lightening was an
+   attempt to lift "Log in / Sign up" to 3:1; measurement proved that impossible
+   (the pill's own rgba(255,255,255,0.22) caps it at 2.68 even with NO wash), and
+   it cost the brand text its passing 4.02 -> 2.69. Reverted. */
+.seal-night .seal-wash {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 120% 60% at 50% 100%,
+      rgba(18, 52, 88, 0.34) 0%,
+      rgba(14, 44, 76, 0.10) 62%,
+      rgba(10, 34, 62, 0) 100%),
+    linear-gradient(180deg,
+      rgba(16, 44, 78, 0.62) 0%,
+      rgba(20, 56, 94, 0.52) 34%,
+      rgba(24, 66, 104, 0.42) var(--seal-hz),
+      rgba(14, 44, 74, 0.56) 100%);
+}
+
+/* the moon, high in the sky on the right — never near the Send button */
+.seal-night .seal-moon {
+  right: 17%;
+  top: calc(var(--seal-hz) - 286px);
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%,
+    #fffdf6 0%,
+    #f2f4f8 56%,
+    #d8e2ec 100%);
+  box-shadow:
+    0 0 calc(30px) calc(10px) rgba(226, 238, 250, 0.34),
+    0 0 calc(78px) calc(28px) rgba(150, 186, 222, 0.16);
+  opacity: 1;
+  animation: seal-halo 16s ease-in-out infinite alternate;
+}
+
+@keyframes seal-halo {
+  from { transform: scale(1);    opacity: 0.94; }
+  to   { transform: scale(1.03); opacity: 1; }
+}
+
+/* star field: the stars themselves are injected by app8.js (36 of them),
+   each animating opacity + transform only */
+.seal-night .seal-stars {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--seal-hz) - 2px);
+  opacity: 1;
+}
+
+.seal-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fdfcf6;
+  box-shadow: 0 0 3px 1px rgba(255, 255, 255, 0.42);
+  opacity: 0;
+  animation: seal-twinkle 6s ease-in-out infinite alternate;
+}
+
+.seal-night .seal-star { opacity: 1; }
+
+@keyframes seal-twinkle {
+  from { transform: scale(0.7); opacity: 0.20; }
+  to   { transform: scale(1.1); opacity: 0.80; }
+}
+
+/* =================================================================
+ * motion rules
+ * ================================================================= */
+
+/* stop everything when the tab is hidden (app8.js sets this attribute) */
+html[data-seal-hidden="1"] #sea-layer *,
+html[data-seal-hidden="1"] #sea-layer {
+  animation-play-state: paused !important;
+}
+
+/* reduced motion: the static composition stays, nothing moves */
+@media (prefers-reduced-motion: reduce) {
+  #sea-layer *,
+  #sea-layer {
+    animation: none !important;
+  }
+}
+
+/* =================================================================
+ * phone tuning (sizes only — still nothing touches the chrome)
+ * ================================================================= */
+
+@media (max-width: 600px) {
+  /* PHONE. Two fixed obstacles stack at the top of this viewport:
+       .landingIntro  (notice strip)  top 66px, bottom 155px at 390x844
+       .SendMessg     (card)          top 198px
+     so the only open sky band is 155..198. The sun and moon are anchored to the
+     BOTTOM of that band (the card's top edge), not to the horizon, so they stay
+     inside it at 360x740, 390x844 and 412x915 alike. --cardp is set per size
+     below; the offset stack is:  card top  -6  -> element bottom. */
+  #sea-layer { --card-top: 198px; }
+
+  .seal-dawn .seal-sun {
+    width: 44px; height: 44px; right: 9%;
+    top: calc(var(--card-top) - 50px);
+  }
+  .seal-dusk .seal-sun {
+    width: 62px; height: 62px; right: 9%;
+    top: calc(var(--card-top) - 68px);
+  }
+  .seal-night .seal-moon {
+    width: 40px; height: 40px; right: 13%;
+    top: calc(var(--card-top) - 46px);
+  }
+}
+
+/* the card sits lower on taller phones and higher on shorter ones — anchor to it */
+@media (max-width: 600px) and (min-height: 900px) {
+  #sea-layer { --card-top: 243px; }
+}
+
+/* 360x740 (and any short phone): the card's top edge is ABOVE the notice strip's
+   bottom, so there is no open band between them. Clamp the body just above the
+   card and shrink it, and let the wash handle the rest; nothing overlaps the strip. */
+@media (max-width: 600px) and (max-height: 760px) {
+  #sea-layer { --card-top: 142px; }
+  .seal-dawn .seal-sun  { width: 38px; height: 38px; top: calc(var(--card-top) - 44px); }
+  .seal-dusk .seal-sun  { width: 52px; height: 52px; top: calc(var(--card-top) - 58px); }
+  .seal-night .seal-moon { width: 34px; height: 34px; top: calc(var(--card-top) - 40px); }
+}

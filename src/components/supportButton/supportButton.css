@@ -1,0 +1,237 @@
+/* ---------------------------------------------------------------------------
+   The tip jar, as an old gold coin struck with an anchor.
+
+   Design notes
+   ------------
+   * Drawn in CSS + one inline SVG, no image: it loads instantly, scales
+     cleanly, and cannot 404.
+   * A COIN, not a chest. The previous chest needed a lid, a body, a band and a
+     lock to be legible; at 26px those four details merged into a brown blob.
+     A coin is a single silhouette, so it survives being small — which is the
+     only size this ever renders at.
+   * The anchor is kept sparse (four strokes) for the same reason. Anything
+     finer disappears at icon size.
+   * Palette: aged gold because the object is treasure; the anchor is a dark
+     engraving rather than a white icon, so the coin keeps its weight.
+   * Resting state is calm. On hover/focus the coin turns and the rim catches
+     light — it says "there is something here" without a badge or an arrow.
+   * Everything is transform/opacity only, so it never triggers layout.
+   --------------------------------------------------------------------------- */
+
+.supportChest {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 7px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-family: "Poppins", sans-serif;
+  color: #f3e7cf;
+  background: linear-gradient(135deg, rgba(24, 48, 62, 0.9), rgba(12, 28, 38, 0.94));
+  border: 1px solid rgba(214, 176, 106, 0.38);
+  box-shadow:
+    0 5px 14px rgba(3, 16, 24, 0.34),
+    inset 0 1px 0 rgba(255, 232, 190, 0.12);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 0.85, 0.3, 1),
+              box-shadow 0.28s ease,
+              border-color 0.28s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.supportChest:hover,
+.supportChest:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(236, 199, 128, 0.85);
+  box-shadow:
+    0 16px 34px rgba(3, 16, 24, 0.5),
+    0 0 0 1px rgba(236, 199, 128, 0.25),
+    inset 0 1px 0 rgba(255, 240, 205, 0.2);
+  outline: none;
+}
+
+.supportChest:active {
+  transform: translateY(0);
+}
+
+/* --- placement ------------------------------------------------------------ */
+
+/* Public landing page: pinned to the bottom-left of the viewport, clear of the
+   Log in button in the top-right so the two can never be confused. Small and
+   out of the way on purpose — the form is the page, this is an offer. */
+.supportChest-floating {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 40;
+}
+
+/* Signed-in send page: in the flow, under the form, centred. */
+.supportChest-inline {
+  position: relative;
+  margin: 18px auto 0;
+  display: flex;
+  width: fit-content;
+}
+
+/* --- the coin ------------------------------------------------------------- */
+
+.chestArt {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+/* The struck face. Two radial highlights sell it as metal rather than a disc:
+   a hot spot up-left where the light lands, falling to deep shadow at the rim. */
+.coinFace {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 33% 27%,
+    #fff6d8 0%,
+    #eacd88 30%,
+    #cc9b4d 62%,
+    #94682a 90%,
+    #6d4b1c 100%
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 224, 0.6),
+    inset 0 0 7px rgba(110, 72, 20, 0.55),
+    0 3px 7px rgba(0, 0, 0, 0.55);
+  transition: transform 0.4s cubic-bezier(0.22, 0.85, 0.3, 1),
+              box-shadow 0.35s ease;
+}
+
+/* The raised rim. A hairline circle inset from the edge — this is the detail
+   that stops the coin reading as a flat yellow dot. */
+.coinRim {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(118, 82, 26, 0.5);
+  pointer-events: none;
+  transition: border-color 0.3s ease;
+}
+
+/* The anchor, engraved: dark strokes pressed into the gold, never white. */
+.coinAnchor {
+  position: relative;
+  width: 13px;
+  height: 14px;
+  z-index: 2;
+  overflow: visible;
+}
+
+.coinAnchor * {
+  fill: none;
+  stroke: rgba(108, 74, 22, 0.9);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a glint that only shows when the coin turns */
+.coinGlint {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 245, 0.95), rgba(255, 255, 245, 0));
+  opacity: 0.55;
+  transition: opacity 0.3s ease, transform 0.4s ease;
+  pointer-events: none;
+}
+
+/* --- hover: the coin turns, the rim and glint catch light ------------------ */
+
+.supportChest:hover .coinFace,
+.supportChest:focus-visible .coinFace {
+  transform: translateY(-1px) rotate(-7deg);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 252, 236, 0.85),
+    inset 0 0 8px rgba(110, 72, 20, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+.supportChest:hover .coinRim,
+.supportChest:focus-visible .coinRim {
+  border-color: rgba(255, 232, 178, 0.85);
+}
+
+.supportChest:hover .coinGlint,
+.supportChest:focus-visible .coinGlint {
+  opacity: 1;
+  transform: translate(1px, -1px) scale(1.15);
+}
+
+/* --- the words ------------------------------------------------------------ */
+
+.chestText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.16;
+  text-align: left;
+}
+
+.chestText b {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #ffe8bd;
+}
+
+.chestText i {
+  font-size: 9px;
+  font-style: normal;
+  color: rgba(232, 216, 190, 0.72);
+  letter-spacing: 0.2px;
+}
+
+/* --- small screens -------------------------------------------------------- */
+
+@media screen and (max-width: 640px) {
+  .supportChest {
+    padding: 4px 9px 4px 6px;
+    gap: 6px;
+  }
+  .supportChest-floating {
+    left: 10px;
+    bottom: 10px;
+  }
+  .chestArt {
+    width: 22px;
+    height: 22px;
+  }
+  .coinAnchor {
+    width: 11px;
+    height: 12px;
+  }
+  .coinRim {
+    inset: 3.5px;
+  }
+  .chestText b {
+    font-size: 11px;
+  }
+  /* on a phone the sub-line costs vertical room the form needs */
+  .chestText i {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .supportChest,
+  .coinFace,
+  .coinGlint,
+  .coinRim {
+    transition-duration: 0.01s;
+  }
+}

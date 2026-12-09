@@ -1,0 +1,334 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* Message screens read as body copy: a warm book serif, not blackletter.
+     The MedievalSharp face stays for the app chrome (headers elsewhere). */
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  outline-color: #a5b4fc;
+}
+
+h5, h3{
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+}
+
+html, body {
+  width: 100vw;
+  background: linear-gradient(45deg, #D1E5F0, #F6F6F6, #D1E5F0, #F6F6F6, #D1E5F0) !important;
+}
+
+p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+
+
+.Messages {
+  width: 100%;
+  height: 100vh;
+}
+
+.MessagesCont {
+  position: absolute;
+  display: flex;
+  margin-top: 80px;
+}
+
+.MessagesBox {
+  position: relative;
+  width: 50vw;
+  height: -moz-max-content;
+  height: max-content;
+  max-height: 86vh;
+  margin: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.MessagesBox::-webkit-scrollbar {
+  display: none;
+}
+
+.Messages .noMessg {
+  position: absolute;
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  z-index: 0;
+  height: 100vh;
+  font-size: 20px;
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.message-container {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  margin: 20px 0;
+}
+
+.message {
+  background-color: #f4f4f4;
+  border-radius: 15px;
+  padding: 15px;
+  max-width: 70%;
+  position: relative;
+}
+
+.message::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 10px 0 10px 10px;
+  border-color: transparent transparent transparent #f4f4f4;
+}
+
+.message-content {
+  margin-right: 10px;
+}
+
+.message-time {
+  color: #999;
+  font-size: 12px;
+}
+
+.message-text {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+
+.deleteMessg {
+  animation: zoom forwards 0.7s ease-out 1;
+}
+
+.messageDetails {
+  color: rgb(88, 88, 88);
+  cursor: pointer;
+}
+
+.message img {
+  width: 40px;
+  margin-right: 10px;
+  border-radius: 0;
+}
+
+.messageDate {
+  display: inline-block;
+  margin-top: 60px;
+  font-size: 13px;
+}
+
+/* ---- drift status line on the sender's own bottles ---- */
+
+.messageDriftLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 52px;
+  margin-left: 50px;
+  flex-wrap: wrap;
+}
+
+.driftChip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #fff;
+  background: #2f6f9f;
+  white-space: nowrap;
+}
+
+.driftChip.stage-drifting { background: #2f6f9f; }
+.driftChip.stage-washed_ashore { background: #4a8f72; }
+.driftChip.stage-in_the_surf { background: #c08a2e; }
+.driftChip.stage-unclaimed { background: #b9791f; }
+.driftChip.stage-picked_up { background: #6b5ca5; }
+.driftChip.stage-sank { background: #4b5a66; }
+
+.driftChipMeta {
+  font-size: 12px;
+  color: #6f7f8c;
+}
+
+.message h5 {
+  position: absolute;
+  width: 60%;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- unread marker on Ashore: a corked bottle, emptied once read ---- */
+/* The row already says where a bottle came from; this says whether it has
+   been opened. Corked and full = unread. Empty outline = read. It sits in the
+   free bottom-right corner so it never fights the title, the date or the bin. */
+
+.message .bottleMark {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  width: 15px;
+  height: 32px;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.message .bottleMark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.message .bottleMark .glass {
+  fill: #3f6f6a;
+  opacity: 0.9;
+}
+
+.message .bottleMark .cork {
+  fill: #b08442;
+}
+
+.message .bottleMark .shine {
+  fill: #e8f3ef;
+  opacity: 0.5;
+}
+
+.message .bottleMark.isRead .glass,
+.message .bottleMark.isRead .cork {
+  fill: none;
+  stroke: #5d7280;
+  stroke-opacity: 0.55;
+  stroke-width: 1.2;
+}
+
+.message .bottleMark.isRead .shine {
+  opacity: 0;
+}
+
+/* A read bottle stays legible but steps back, so the unread ones lead. */
+.message.isReadRow .messageText {
+  opacity: 0.78;
+}
+
+.message.isReadRow h5 {
+  opacity: 0.72;
+}
+
+.message .fa-trash-o {
+  /* Was position:absolute + margin-left:75%, which only lands correctly at one
+     card width — on a phone the row is narrow and the icon drifted/clipped.
+     As a normal flex item pinned to the right edge it sits in the same place
+     on every screen size. */
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 6px 4px;
+  font-size: 16px;
+  line-height: 1;
+  color: red;
+  cursor: pointer;
+}
+
+.messageText {
+  position: absolute;
+  margin-top: 30px;
+  width: 75%;
+  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  line-height: 1.45;
+  color: #2f3a44;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.MessagesCont .modle {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ mobile reader
+   On a phone the message opens in this modal. Bootstrap's stock shell is a
+   white, bordered card, which framed the parchment page in a white gutter —
+   it looked like a picture in a cheap mount. We let the modal itself be a
+   bare, transparent holder and let the parchment card be the frame: no white
+   body, no border, no divider lines, no rounded white corners. */
+.modal.modle .modal-content {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.modal.modle .modal-body {
+  padding: 0;
+}
+
+.modal.modle .modal-footer {
+  padding: 12px 0 0;
+  border-top: none;
+  background: transparent;
+  justify-content: center;
+}
+
+.modal.modle .modal-dialog {
+  margin: 0.5rem auto;
+}
+
+
+
+
+
+
+@keyframes zoom {
+  0% {
+    transform: scale(1);
+    width: 250px;
+    min-width: 250px;
+    opacity: 1;
+    transform-origin: 125px 125px;
+  }
+  50% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  100% {
+    width: 0;
+    min-width: 0;
+    transform: scale(0);
+    opacity: 0;
+    padding: 0;
+    margin: 0;
+  }
+}
+@media screen and (max-width: 990px) {
+  .MessagesBox {
+    width: 95vw;
+    margin-bottom: 15px;
+  }
+  .MessagesCont {
+    display: grid;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+  }
+  .MessagesCont.modle {
+    display: block;
+  }
+  .MessagesCont .selectMess {
+    display: none;
+  }
+  .Messages .noMessg {
+    margin-top: 81.5vh;
+  }
+}/*# sourceMappingURL=message.css.map */

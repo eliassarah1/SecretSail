@@ -1,0 +1,117 @@
+/* The music toggle on the public landing page.
+
+   It had to be obvious enough to find on a page where the only other controls
+   are the message form and Log in, but not so loud that it competes with them.
+   Three animated bars read as "sound" instantly without needing a label; the
+   bars freeze flat when muted, so the state is legible at a glance and to a
+   screen reader through aria-pressed. */
+
+.musicBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(10, 30, 44, 0.42);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  color: rgba(255, 255, 255, 0.94);
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.musicBtn:hover,
+.musicBtn:focus-visible {
+  background: rgba(16, 46, 66, 0.62);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.musicBtn:active {
+  transform: translateY(0);
+}
+
+/* --- the three bars ------------------------------------------------------- */
+
+.musicWave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+}
+
+.musicWave i {
+  display: block;
+  width: 2.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: 50% 100%;
+}
+
+.musicWave i:nth-child(1) { height: 6px; }
+.musicWave i:nth-child(2) { height: 11px; }
+.musicWave i:nth-child(3) { height: 8px; }
+
+/* playing: the bars breathe, so "Music on" is visibly alive */
+.musicBtn.isOn .musicWave i {
+  animation: musicBar 1.05s ease-in-out infinite;
+}
+
+.musicBtn.isOn .musicWave i:nth-child(1) { animation-delay: 0s; }
+.musicBtn.isOn .musicWave i:nth-child(2) { animation-delay: 0.18s; }
+.musicBtn.isOn .musicWave i:nth-child(3) { animation-delay: 0.36s; }
+
+/* muted: flat and dim, so it is unmistakably off */
+.musicBtn.isOff .musicWave i {
+  opacity: 0.45;
+  transform: scaleY(0.55);
+}
+
+.musicBtn.isOff {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@keyframes musicBar {
+  0%, 100% { transform: scaleY(0.5); }
+  50%      { transform: scaleY(1); }
+}
+
+.musicLabel {
+  white-space: nowrap;
+}
+
+/* --- placement ------------------------------------------------------------ */
+
+/* There is no local placement rule any more.
+
+   This button used to have a `.musicBtn-floating` variant pinned bottom-left on
+   the public page, while the signed-in header showed a different control
+   (a bare 34px speaker icon) in the top bar. Two controls for one feature, in
+   two shapes, at two corners.
+
+   Both pages now render this same component in the same bar: the signed-in
+   header places it via `.seaBar`, and the public page via `.landingBar` — which
+   copies `.seaBar`'s geometry exactly. Position belongs to the bar, not to the
+   button, so there is nothing left to place here. */
+
+@media screen and (max-width: 640px) {
+  .musicBtn {
+    padding: 8px 11px; /* square-ish pill; the bars carry the meaning */
+  }
+  .musicLabel {
+    display: none; /* the bars alone carry the meaning; saves width */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .musicBtn.isOn .musicWave i {
+    animation-duration: 2.4s;
+  }
+}
