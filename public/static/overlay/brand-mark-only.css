@@ -1,0 +1,29 @@
+/* The brand is the mark alone.
+ *
+ * The wordmark "SecretSail" and its tagline "a secret told to the sea" used to
+ * sit beside the logo in two places: the in-app bar (.brandText: every signed-in
+ * page, plus the anonymous sea) and the landing page's fixed lockup
+ * (.landingBrandText). Both are gone as of 2026-11-09 — the mark carries the
+ * brand on every page, and nothing else in either lockup moves.
+ *
+ * They are clipped rather than display:none on purpose. The logo is an
+ * <img alt=""> (decorative), so this text is the only thing naming the link for
+ * a screen reader; hiding it outright would leave a nameless "link" in the tab
+ * order. Clipping keeps the name, removes the pixels.
+ *
+ * position:absolute also takes the span out of the flex row, so the logo does
+ * not gain a stray 11px gap where the text used to be.
+ */
+.brand .brandText,
+.landingBrand .landingBrandText {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
