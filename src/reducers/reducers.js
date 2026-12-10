@@ -22,6 +22,7 @@ const reminders = (state = [], action) => {
             { id: 4, option: "motivation", label: "Motivation" },
             { id: 5, option: "diary", label: "Diary" },
             { id: 6, option: "gratitude", label: "Gratitude" },
+            { id: 7, option: "thoughts", label: "Thoughts" },
         ]
         const [userInfo, setUserInfo] = useState(() => {
             const saved = (() => {
