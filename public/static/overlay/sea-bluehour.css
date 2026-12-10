@@ -1,0 +1,151 @@
+/* sea-bluehour.css — "Blue Hour" palette, Sea page only.
+ *
+ * Scope: the page wash is gated on body:has(.Sea); every other rule on .Sea,
+ * so no other page can be affected.
+ *
+ * Recipe: indigo dusk sky #76849f → #a0aac2, water #8c9bb4, night-ink #101a2e,
+ * accent #3a5787, cards #eef1f7, tiles cooled and dimmed
+ * (saturate .42 / brightness .85 / hue-rotate -6deg) so the street basemap
+ * stops glaring.
+ */
+body:has(.Sea) {
+  background-color: #76849f !important;
+  background-image: linear-gradient(45deg, #76849f, #a0aac2, #76849f, #a0aac2, #70809f) !important;
+  color: #101a2e !important;
+}
+
+.Sea, .Sea .seaShell { color: #101a2e !important; }
+.Sea .seaHead h1 { color: #101a2e !important; }
+.Sea .seaSub, .Sea .seaHead p { color: #303c56 !important; }
+.Sea .seaBack { color: #3a5787 !important; }
+
+/* the water, and the street tiles cooled into the palette */
+.Sea .seaMapCanvas, .Sea .seaMapCanvas .leaflet-container, .Sea .leaflet-container {
+  background: #8c9bb4 !important;
+  border-color: rgba(16, 26, 46, 0.16) !important;
+}
+.Sea .leaflet-tile-pane img.leaflet-tile { filter: saturate(.42) brightness(.85) hue-rotate(-6deg) !important; }
+.Sea .seaMapNote { color: #303c56 !important; }
+.Sea .seaAnonNote, .Sea .seaFoot, .Sea .seaEmpty, .Sea .seaStackFoot, .Sea .seaEmptySub { color: #303c56 !important; }
+
+.Sea .seaCta { background: #3a5787 !important; color: #ffffff !important; }
+.Sea .seaAnonNote a, .Sea .seaFoot a:not(.seaCta) { color: #122944 !important; text-decoration: underline; }
+
+/* floats keep their glass, the cast shadow cools to indigo */
+.Sea .seaFloat { box-shadow: 0 3px 8px rgba(16, 26, 46, 0.30), inset 0 -3px 7px rgba(255, 255, 255, 0.38) !important; }
+.Sea .seaFloat span { color: #101a2e !important; }
+.Sea .seaFloat .seaSrOnly { color: inherit !important; }
+
+/* sheet and popup read as pale paper against the dusk */
+.Sea .seaStackSheet, .Sea .leaflet-popup-content-wrapper { background: #eef1f7 !important; color: #101a2e !important; }
+.Sea .seaStackTitle small, .Sea .seaStackFoot { color: #303c56 !important; }
+.Sea .seaStackRow, .Sea .seaStackText b { color: #101a2e !important; }
+
+/* signed-in pieces: cards, tally, badges */
+.Sea .seaCard { background: #eef1f7 !important; }
+.Sea .seaCardWhere { color: #101a2e !important; }
+.Sea .seaCardMeta { color: #303c56 !important; }
+.Sea .seaCardBadge.drifting { background: #3a5787 !important; color: #ffffff !important; }
+.Sea .seaTallyItem { background: rgba(58, 87, 135, 0.10) !important; }
+.Sea .seaTallyItem b, .Sea .seaTallyItem.isActive b { color: #101a2e !important; }
+.Sea .seaTallyItem.isActive { background: rgba(58, 87, 135, 0.22) !important; }
+/* older engines without :has() — paint the page wrapper instead */
+@supports not selector(:has(*)) {
+  .Sea {
+    background-color: #76849f !important;
+    background-image: linear-gradient(45deg, #76849f, #a0aac2, #76849f, #a0aac2, #70809f) !important;
+    min-height: 100vh;
+  }
+}
+
+/* ---------------------------------------------------------------- no band
+ * The bar and the header sit BARE on the wash — same as every other page,
+ * where the bar is transparent and the words lie straight on the sky. The
+ * dark-glass band that used to sit here read as a coloured box around the
+ * logo and the title, so it is gone.
+ *
+ * Text is ink again, and every value below was measured against the wash at
+ * that spot (rgb(133,145,171) at the darkest point behind the header):
+ * h1 #101a2e 5.5:1 · subtitle #1b2740 4.7:1 · back link #122944 4.7:1 ·
+ * tally numbers 5.5:1 · tally labels 4.7:1. MENU label uses ink too; the
+ * brass cleat itself already reads on a light ground.
+ * Scoped to .Sea, so no other page sees any of it. */
+
+.Sea .seaBar {
+  background: transparent !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  color: #101a2e !important;
+}
+.Sea .cleatBtn {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(16, 26, 46, 0.30) !important;
+  color: #101a2e !important;
+}
+.Sea .cleatBtn .lbl { color: rgba(16, 26, 46, 0.82) !important; }
+.Sea .cleatBtn:hover, .Sea .cleatBtn.open {
+  background: rgba(255, 255, 255, 0.60) !important;
+  color: #0f1726 !important;
+}
+
+.Sea .seaHead {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.Sea .seaHead h1 { color: #101a2e !important; }
+.Sea .seaSub, .Sea .seaHead p { color: #1b2740 !important; }
+.Sea .seaBack {
+  color: #122944 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: rgba(18, 41, 68, 0.45);
+}
+
+.Sea .seaTallyItem {
+  background: rgba(255, 255, 255, 0.38) !important;
+  border-color: rgba(16, 26, 46, 0.16) !important;
+}
+.Sea .seaTallyItem b { color: #101a2e !important; }
+.Sea .seaTallyItem span { color: #1b2740 !important; }
+.Sea .seaTallyItem.isActive {
+  background: rgba(255, 255, 255, 0.74) !important;
+  border-color: rgba(18, 41, 68, 0.42) !important;
+}
+
+/* notes that sit on the open water, not on a paper card.
+ * No glass here either — the note stands bare on the wash, like the header
+ * and like every other page. Ink instead of cream, because cream on this light
+ * foot of the page measured 2.3:1. Measured after the change: note 6.4:1,
+ * footer line 6.4:1, links 5.4:1. */
+.Sea .seaAnonNote {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #101a2e !important;
+  padding: 6px 12px !important;
+}
+.Sea .seaFoot { color: #101a2e !important; }
+.Sea .seaFoot:not(:has(.seaCta)) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #101a2e !important;
+  padding: 6px 12px !important;
+}
+
+/* the hanging menu cards: deeper glass so the small grey line reads,
+ * and the small line itself is lifted from 62% to 88% white */
+.Sea .plink {
+  background: repeating-linear-gradient(180deg, hsla(0, 0%, 100%, .05) 0 22px, rgba(0, 0, 0, .06) 22px 23px),
+              linear-gradient(160deg, #14283f, #1c3f60 55%, #2a5b86) !important;
+}
+.Sea .plink:hover {
+  background: repeating-linear-gradient(180deg, hsla(0, 0%, 100%, .05) 0 22px, rgba(0, 0, 0, .06) 22px 23px),
+              linear-gradient(160deg, #1d4368, #2f6a9c) !important;
+}
+.Sea .plink .sub { color: rgba(255, 255, 255, 0.88) !important; font-size: 11.5px !important; }
+.Sea .plink .badge { background: #f0e6c8 !important; color: #101a2e !important; }
+
