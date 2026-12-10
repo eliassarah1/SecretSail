@@ -1,0 +1,20 @@
+/* Anonymous sea — no nav chrome.
+ *
+ * /Sea while signed out is a broadcast, not a directory: the visitor gets the
+ * map, the bottle count and one sign-in nudge. There is nothing behind the
+ * account button (no profile, no log out) and nothing to drop out of the Menu
+ * rig, so both controls are removed rather than shown dead.
+ *
+ * Scoping is the whole guarantee: `.Sea--broadcast` is the class the Sea page
+ * puts on its own root ONLY in anonymous mode (Sea.js: `anon ? 'Sea--broadcast'
+ * : ''`, where anon = shared auth state !== 'in'). A signed-in Sea has no such
+ * class, and no other page renders it, so nothing outside the anonymous sea
+ * can match these two selectors.
+ */
+.Sea--broadcast .seaBar .account,
+.Sea--broadcast .seaBar .cleatBtn,
+/* the rig itself: with the cleat gone there is no way to let it out, and a
+   parked-off-screen rig would still put four dead links in the tab order. */
+.Sea--broadcast .dropStage {
+  display: none;
+}
