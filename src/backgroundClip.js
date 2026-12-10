@@ -16,7 +16,7 @@
  */
 
 const BASE = process.env.PUBLIC_URL || '';
-const VERSION = '5';   // bump when the encodes in public/clips change — the files
+const VERSION = '10';   // bump when the encodes in public/clips change — the files
                        // are served immutable-for-a-year, so the URL is the cache key
 
 export const CLIP_POSTER = `${BASE}/clips/sea-poster.jpg`;
@@ -33,11 +33,15 @@ export function clipSource() {
   // innerWidth, not screen.width: the window is what the clip is drawn in, and
   // an emulated or split-screen window is not the size of the glass.
   //
-  // Phones now get sea-480 (854x480, 2.0 MB) instead of the 720 encode: the
-  // clip is drawn about 220 px tall on a phone, so 480 lines is already more
-  // resolution than the screen can show — and a third of the bytes.
+  // Phones used to get sea-480 because the old rule asked "is the window
+  // narrow?", not "how many physical pixels will this be drawn on?". A 390 px
+  // phone at 3x draws the clip on 1170 real pixels, so 480 lines looked soft.
+  // The rule now multiplies the window by the device pixel ratio and picks the
+  // encode that matches what the glass can actually show.
   const width = window.innerWidth || 1024;
-  const name = slowLink() || width <= 600 ? 'sea-480' : width <= 900 ? 'sea-720' : 'sea-1080';
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const need = width * dpr;
+  const name = slowLink() || need <= 640 ? 'sea-480' : need <= 1000 ? 'sea-720' : 'sea-1080';
   return `${BASE}/clips/${name}.mp4?v=${VERSION}`;
 }
 
