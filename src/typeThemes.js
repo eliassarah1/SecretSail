@@ -127,6 +127,22 @@ export const TYPES = [
     glow:
       'radial-gradient(90% 70% at 50% 0%, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 55%)',
   },
+  {
+    key: 'thoughts',
+    label: 'Thoughts',
+    blurb: 'a thought let loose, with no address',
+    paper: '#f2f5f8',
+    tint: 'rgba(242, 245, 248, 0.90)',
+    ink: '#2f3b4a',
+    accent: '#7c8fa6',
+    font: "'EB Garamond', Georgia, 'Times New Roman', serif",
+    size: '18px',
+    pad: '13px',
+    lineHeight: '1.5',
+    lines: 'none',
+    glow:
+      'radial-gradient(90% 70% at 50% 100%, rgba(90,120,160,0.14) 0%, rgba(90,120,160,0) 60%)',
+  },
 ];
 
 export const DEFAULT_TYPE = 'secret';
