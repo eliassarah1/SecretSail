@@ -1,0 +1,58 @@
+/* Sign-up form fix — applies to the sign-up form ONLY.
+   Scoped to .SignUp inside the auth modal so the log-in form, the landing
+   card, the sea page and every other page keep their current styling.
+   Loaded after the app stylesheet, so these rules win without !important
+   except where the app sets the value inline. */
+
+/* 1. The "(not met yet)" / "(met)" text is screen-reader-only. The live
+      stylesheet never defines .srOnly, so it leaks onto the page. */
+.authModal .SignUp .srOnly {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* 2. Nothing is printed under a field until the person types in it.
+      When they do appear, the rows must be readable over the glassy card:
+      solid light text, a slightly darker plaque, and a bright green tick
+      for the rules that pass. */
+.authModal .SignUp .ruleList {
+  display: none;
+  color: #eef6fb;
+  font-size: 12.5px;
+  line-height: 1.45;
+  opacity: 1;
+  background: rgba(6, 32, 50, 0.42);
+  border-radius: 8px;
+  padding: 7px 9px 8px;
+  margin: 6px 16px 10px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.authModal .SignUp.ll-name-typed #userNameRules { display: flex; }
+.authModal .SignUp.ll-pass-typed #passwordRules { display: flex; }
+
+.authModal .SignUp .ruleHead {
+  color: #d7e6f2;
+  opacity: 1;
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+}
+.authModal .SignUp .ruleRow { color: #eef6fb; }
+.authModal .SignUp .ruleMark { color: #9fb4c4; }
+.authModal .SignUp .ruleRow.ruleOk { color: #b9f5cf; }
+.authModal .SignUp .ruleRow.ruleOk .ruleMark { color: #7dffb0; font-weight: 700; }
+
+/* 3. The "0 of 4 met" counter is noise — the ticks already say it. */
+.authModal .SignUp .ruleCount { display: none; }
+
+/* 4. Breathing room: inputs and rule lists no longer sit on the card border. */
+.authModal .SignUp .input { margin-left: 14px; margin-right: 14px; }
+.authModal .SignUp .ruleList { margin-left: 16px; margin-right: 16px; }
+.authModal .SignUp .header h1 { margin-left: 8px; margin-right: 8px; }
