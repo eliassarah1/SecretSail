@@ -25,6 +25,7 @@ const LABELS = {
     motivation: 'Motivation',
     diary: 'Diary',
     gratitude: 'Gratitude',
+    thoughts: 'Thoughts',
 };
 
 const labelFor = (type) => LABELS[String(type || '').toLowerCase()] || String(type || 'Other');
